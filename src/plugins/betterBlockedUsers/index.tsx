@@ -9,15 +9,14 @@ import { Devs } from "@utils/constants";
 import { getIntlMessage, openUserProfile } from "@utils/discord";
 import { t } from "@utils/i18n";
 import definePlugin from "@utils/types";
-import { findCssClassesLazy } from "@webpack";
+import { findCssClasses } from "@webpack";
 import { Button, React, RelationshipStore, TextInput, UserStore } from "@webpack/common";
 
 import style from "./styles.css?managed";
 
-const UserListClasses = findCssClassesLazy("usersList", "userInfo");
-
 let lastSearch = "";
 let updateFunc = (v: any) => { };
+let hasClassNames = false;
 
 export default definePlugin({
     name: "BetterBlockedUsers",
@@ -25,10 +24,6 @@ export default definePlugin({
     tags: ["Appearance", "Shortcuts"],
     authors: [Devs.rootpoi, Devs.kraethis],
     managedStyle: style,
-
-    start() {
-        setStyleClassNames(style, UserListClasses);
-    },
 
     patches: [
         {
@@ -87,6 +82,12 @@ export default definePlugin({
         );
     },
     setUpdateFunc(e, setResults) {
+        // Discord only loads this list's class names together with the list, so they can't be looked up on start
+        if (!hasClassNames) {
+            hasClassNames = true;
+            setStyleClassNames(style, findCssClasses("usersList", "userInfo"));
+        }
+
         if (e.listType !== "blocked") return;
         updateFunc = setResults;
         return true;

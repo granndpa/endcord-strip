@@ -66,7 +66,8 @@ function emptyWorkingSets() {
 /** Reading pages back in could make a call stutter, so a call, or a page that can't tell, keeps its memory */
 async function isInCall(win: BrowserWindow): Promise<boolean> {
     try {
-        return await win.webContents.executeJavaScript("Endcord.Webpack.Common.SelectedChannelStore.getVoiceChannelId() != null");
+        // Not the selected voice channel: Discord saves that one, so it's still set after a restart without any call
+        return await win.webContents.executeJavaScript("!Endcord.Webpack.Common.RTCConnectionStore.isDisconnected()");
     } catch {
         return true;
     }

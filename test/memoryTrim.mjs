@@ -9,7 +9,7 @@
 import esbuild from "esbuild";
 import { EventEmitter } from "events";
 import { join } from "path";
-import { compileFunction } from "vm";
+import { compileFunction, runInNewContext } from "vm";
 
 const ROOT = join(import.meta.dirname, "..");
 const MINUTE = 60_000;
@@ -42,9 +42,14 @@ function setup() {
     });
     const attached = { value: false };
     const webContents = {
-        executeJavaScript: async () => {
+        executeJavaScript: async code => {
             if (state.pageGone) throw new Error("no page");
-            return state.inCall;
+            // Discord saves the last voice channel, so it stays selected after a restart without any call
+            const Common = {
+                SelectedChannelStore: { getVoiceChannelId: () => "1" },
+                RTCConnectionStore: { isDisconnected: () => !state.inCall, isConnected: () => state.inCall }
+            };
+            return runInNewContext(code, { Endcord: { Webpack: { Common } } });
         },
         debugger: {
             isAttached: () => attached.value,

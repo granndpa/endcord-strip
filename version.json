@@ -1,0 +1,31 @@
+{
+  "version": "4.1.4",
+  "hash": "4b4beee",
+  "updatedAt": 1798059638510,
+  "date": "2026-12-23T21:00:38.510Z",
+  "downloadUrl": "https://github.com/granndpa/endcord-strip/releases/latest",
+  "installerSha256": "3da4d05e59caefdf15ff1330264546abdbe3879ba7adcc71a4418b0ac9016a2d",
+  "signature": "MEYCIQD0nTfGuuLMwu5qKDC5TkMgv3bZlVHXvaTyMhWIPgXMTwIhAJjDQPMBarCgsrSmQZUkdXnK3b5OPmaTcITAdrOZOwUR",
+  "assets": [
+    {
+      "name": "patcher.js",
+      "url": "https://raw.githubusercontent.com/granndpa/endcord-strip/main/dist/patcher.js",
+      "sha256": "c13e9c0cdec589a9339edfa39a5afe8da94e297d95ba3b8bb5a8b14cbcceb228"
+    },
+    {
+      "name": "preload.js",
+      "url": "https://raw.githubusercontent.com/granndpa/endcord-strip/main/dist/preload.js",
+      "sha256": "38f6c3b59b96839e51580f5d5c2698441da67ec0f03515008eec6fb940376cec"
+    },
+    {
+      "name": "renderer.js",
+      "url": "https://raw.githubusercontent.com/granndpa/endcord-strip/main/dist/renderer.js",
+      "sha256": "cbfe819e68daa659753b835f3e4109926e61b2aa9ad601ed6f9bba4872152f4b"
+    },
+    {
+      "name": "renderer.css",
+      "url": "https://raw.githubusercontent.com/granndpa/endcord-strip/main/dist/renderer.css",
+      "sha256": "3088f04b4fce7e42ce53d3de82224acf2217e3c3ff7bc19027fb73965343f280"
+    }
+  ]
+}

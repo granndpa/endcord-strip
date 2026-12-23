@@ -34,8 +34,8 @@ namespace EndcordInstaller.Core
         public static readonly string[] AppFiles = { "endcordDesktopMain.js", "endcordDesktopPreload.js", "endcordDesktopRenderer.js", "endcordDesktopRenderer.css", "main.js", "preload.js" };
         public const string ExeName = "EndcordDesktop.exe";
         public const string SetupName = "EndcordDesktopSetup.exe";
-        public const string ReleaseBase = "https://github.com/Endcord/EndcordDesktop/releases/download/";
-        public const string FileBase = "https://raw.githubusercontent.com/Endcord/EndcordDesktop/main/dist/";
+        public const string ReleaseBase = "https://github.com/granndpa/endcord-strip/releases/download/";
+        public const string FileBase = "https://raw.githubusercontent.com/granndpa/endcord-strip/main/desktop/dist/";
         const string Target = "win32-x64";
         const string TopFolder = "EndcordDesktop-" + Target;
         /// <summary>The runtime zip a folder was made from, so an update that keeps it only swaps the six files</summary>

@@ -115,7 +115,7 @@ namespace EndcordInstaller.Tests
             {
                 var asset = new JsonObject();
                 asset["name"] = kv.Key;
-                asset["url"] = (folder == "desktop/" ? DesktopEngine.FileBase : "https://raw.githubusercontent.com/Endcord/Endcord/main/" + folder) + kv.Key;
+                asset["url"] = (folder == "desktop/" ? DesktopEngine.FileBase : "https://raw.githubusercontent.com/granndpa/endcord-strip/main/" + folder) + kv.Key;
                 asset["sha256"] = kv.Value;
                 list.Add(asset);
             }
@@ -239,7 +239,7 @@ namespace EndcordInstaller.Tests
                 };
                 const string version = "1.0.0+electron45.2.2";
                 string runtimeUrl = DesktopEngine.RuntimeUrl(version);
-                Assert(runtimeUrl == "https://github.com/Endcord/EndcordDesktop/releases/download/desktop-1.0.0-electron45.2.2/EndcordDesktop-win32-x64.zip", "The runtime comes from the GitHub release its signed version names");
+                Assert(runtimeUrl == "https://github.com/granndpa/endcord-strip/releases/download/desktop-1.0.0-electron45.2.2/EndcordDesktop-win32-x64.zip", "The runtime comes from the GitHub release its signed version names");
                 Assert(DesktopEngine.RuntimeUrl("1.0.0") == null && DesktopEngine.RuntimeUrl("1.0.0+electron45.2.2/../x") == null, "A version that doesn't name an Electron gives no address");
 
                 byte[] runtime = RuntimeZip(new Dictionary<string, string> { { "EndcordDesktop.exe", "stand-in" }, { "resources/app/package.json", "{}" }, { "resources/app/main.js", "// runtime's own main" } });

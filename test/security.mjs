@@ -7,7 +7,7 @@
 // Bundles the real main-process code with electron stubbed out, then attacks it from Node.
 // The network checks that read cdn.discordapp.com need internet access.
 import { execFile } from "child_process";
-import { generateKeyPairSync, sign } from "crypto";
+import { generateKeyPairSync, sign, verify } from "crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync as listDirectory, readFileSync, rmSync, writeFileSync } from "fs";
 import { createRequire } from "module";
 import { tmpdir } from "os";
@@ -155,6 +155,7 @@ export { ensureSafePath, isSafeFileName } from "./src/main/utils/ensureSafePath"
 export { readJsonDurably, writeFileDurably } from "./src/main/utils/durableFile";
 export { redactSecrets } from "./src/shared/redact";
 export * as rollback from "./src/main/updater/rollback";
+export * as updateSource from "./src/shared/updateSource";
 export { runtimeHashMessageKey } from "./src/utils/intlHash";
 import "./src/main/updater/http";
 import "./src/plugins/youtubeAdblock.desktop/native";
@@ -185,7 +186,7 @@ const realFetch = globalThis.fetch;
 const FILES = { "patcher.js": "p", "preload.js": "l", "renderer.js": "r", "renderer.css": "c" };
 const { createHash } = await import("crypto");
 const hex = s => createHash("sha256").update(s).digest("hex");
-const RAW = "https://raw.githubusercontent.com/Endcord/Endcord/main/dist/";
+const RAW = "https://raw.githubusercontent.com/granndpa/endcord-strip/main/dist/";
 const payloadOf = ({ version, hash, updatedAt, installerSha256, assets }) => Buffer.from([version, hash, updatedAt, installerSha256, ...assets.map(a => `${a.name} ${a.sha256}`).sort()].join("\n"));
 function manifest(over = {}, signWith = key) {
     const data = { version: "9", hash: "newhash", updatedAt: 5000, installerSha256: hex("installer"), assets: Object.entries(FILES).map(([name, c]) => ({ name, url: RAW + name, sha256: hex(c) })), ...over };
@@ -193,7 +194,7 @@ function manifest(over = {}, signWith = key) {
 }
 let served, bodies;
 globalThis.fetch = async url => String(url).includes("version.json") ? Response.json(served) : new Response(bodies[String(url).split("/").pop()]);
-const { UPDATE, BUILD } = m.IpcEvents;
+const { UPDATE, BUILD, GET_REPO } = m.IpcEvents;
 const h = globalThis.__handlers;
 const offers = async mf => { served = mf; return (await h[UPDATE]()).value; };
 
@@ -220,6 +221,27 @@ const stranger = generateKeyPairSync("ec", { namedCurve: "P-256" }).privateKey;
 check("attacker's own key refused", await offers(manifest({}, stranger)) === false);
 const evilHost = { ...good, assets: good.assets.map(a => ({ ...a, url: `https://evil.example/${a.name}` })) };
 check("evil download host refused", await offers(evilHost) === false);
+const fromRepo = repo => good.assets.map(a => ({ ...a, url: `https://raw.githubusercontent.com/${repo}/main/dist/${a.name}` }));
+for (const repo of ["Endcord/Endcord", "Endcord/EndcordDesktop", "someone/endcord-strip", "granndpa/endcord-strip-fake", "granndpa/endcord-strip/../../Endcord/Endcord"])
+    check(`files from ${repo} refused, even signed with our key`, await offers({ ...good, assets: fromRepo(repo) }) === false);
+const askedFor = [];
+const plainFetch = globalThis.fetch;
+globalThis.fetch = async url => (askedFor.push(String(url)), plainFetch(url));
+await offers(manifest());
+globalThis.fetch = plainFetch;
+check("updates are only looked for in our own repo", askedFor.length > 0 && askedFor.every(url => url.startsWith("https://raw.githubusercontent.com/granndpa/endcord-strip/main/")), askedFor);
+check("the updater names our own repo", (await h[GET_REPO]()).value === "https://github.com/granndpa/endcord-strip");
+// The release Endcord itself signed and published as 4.1.3, and the key it ships
+const theirs = JSON.parse(readFileSync(join(ROOT, "test", "fixtures", "endcord-4.1.3-version.json"), "utf8"));
+const ourKey = readFileSync(join(ROOT, "src", "main", "updater", "updateKey.pem"), "utf8");
+const theirKey = readFileSync(join(ROOT, "test", "fixtures", "endcord-update-key.txt"), "utf8");
+check("the fixture is a real release signed by Endcord", verify("sha256", payloadOf(theirs), theirKey, Buffer.from(theirs.signature, "base64")));
+check("a release signed by Endcord doesn't pass the key we ship", !verify("sha256", payloadOf(theirs), ourKey, Buffer.from(theirs.signature, "base64")));
+const { isOwnRepo } = m.updateSource;
+for (const url of ["https://github.com/granndpa/endcord-strip", "https://github.com/granndpa/endcord-strip.git", "git@github.com:granndpa/endcord-strip.git", "ssh://git@github.com/granndpa/endcord-strip.git", "https://github.com/Granndpa/Endcord-Strip.git"])
+    check(`git updates allowed from ${url}`, isOwnRepo(url) === true);
+for (const url of ["https://github.com/Endcord/Endcord.git", "git@github.com:Endcord/Endcord.git", "https://evil.example/granndpa/endcord-strip.git", "https://github.com.evil.example/granndpa/endcord-strip", "https://github.com/granndpa/endcord-strip-fake", "https://github.com@evil.example/granndpa/endcord-strip", "http://github.com/granndpa/endcord-strip", "../endcord", ""])
+    check(`git updates refused from ${url || "an empty remote"}`, isOwnRepo(url) === false);
 check("plain http refused", await offers(manifest({ assets: good.assets.map(a => ({ ...a, url: a.url.replace("https:", "http:") })) })) === false);
 check("files only come from GitHub, not the site", await offers(manifest({ assets: good.assets.map(a => ({ ...a, url: `https://endcord.com/dist/${a.name}` })) })) === false);
 await offers(manifest());
@@ -854,7 +876,7 @@ await esbuild.build({
     define: { IS_DISCORD_DESKTOP: "false", IS_ENDCORD_DESKTOP: "true", IS_DEV: "false", IS_STANDALONE: "true", IS_WEB: "false", BUILD_TIMESTAMP: "1000", VERSION: '"0"' }
 });
 const DESKTOP_FILES = { "endcordDesktopMain.js": "m", "endcordDesktopPreload.js": "p", "endcordDesktopRenderer.js": "r", "endcordDesktopRenderer.css": "c", "main.js": "a", "preload.js": "b" };
-const desktopManifest = over => manifest({ assets: Object.entries(DESKTOP_FILES).map(([name, c]) => ({ name, url: `https://raw.githubusercontent.com/Endcord/EndcordDesktop/main/dist/${name}`, sha256: hex(c) })), ...over });
+const desktopManifest = over => manifest({ assets: Object.entries(DESKTOP_FILES).map(([name, c]) => ({ name, url: `https://raw.githubusercontent.com/granndpa/endcord-strip/main/desktop/dist/${name}`, sha256: hex(c) })), ...over });
 const requested = [];
 globalThis.fetch = async url => (requested.push(String(url)), String(url).includes("version.json") ? Response.json(served) : new Response(bodies[String(url).split("/").pop()]));
 require(join(OUT, "desktop", "updater.cjs"));
@@ -863,7 +885,7 @@ const desktopOffers = async mf => { served = mf; return (await globalThis.__hand
 const { electron } = process.versions;
 Object.defineProperty(process.versions, "electron", { value: "45.1.0", configurable: true });
 check("Endcord Desktop takes a signed release of its six files", await desktopOffers(desktopManifest({ version: "1.1.0+electron45.1.0" })) === true);
-check("from its own manifest", requested.some(url => url.startsWith("https://raw.githubusercontent.com/Endcord/EndcordDesktop/main/version.json")), requested);
+check("from its own manifest", requested.some(url => url.startsWith("https://raw.githubusercontent.com/granndpa/endcord-strip/main/desktop/version.json")), requested);
 check("and never the mod's files", await desktopOffers(manifest()) === false);
 globalThis.__notices = [];
 check("a release built on another Electron isn't swapped in", await desktopOffers(desktopManifest({ hash: "new-electron", version: "2.0.0+electron46.0.0" })) === false);

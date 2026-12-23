@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { UPDATE_RAW_URL } from "@shared/updateSource";
+
 export const ENDCORD_FILES = [
     IS_DISCORD_DESKTOP ? "patcher.js" : "endcordDesktopMain.js",
     IS_DISCORD_DESKTOP ? "preload.js" : "endcordDesktopPreload.js",
@@ -13,10 +15,10 @@ export const ENDCORD_FILES = [
     ...(IS_DISCORD_DESKTOP ? [] : ["main.js", "preload.js"]),
 ];
 
-/** The release manifest this build reads: Endcord Desktop has its own, signed the same way, in its own repository */
+/** The release manifest this build reads: Endcord Desktop has its own, signed the same way, in the same repository */
 export const MANIFEST_URL = IS_DISCORD_DESKTOP
-    ? "https://raw.githubusercontent.com/Endcord/Endcord/main/version.json"
-    : "https://raw.githubusercontent.com/Endcord/EndcordDesktop/main/version.json";
+    ? `${UPDATE_RAW_URL}version.json`
+    : `${UPDATE_RAW_URL}desktop/version.json`;
 
 /** What the updater has actually checked, for the settings page. Nothing here is assumed */
 export interface UpdateTrust {

@@ -1,3 +1,14 @@
+# Endcord strip
+
+An unofficial public fork of [Endcord](https://github.com/Endcord/Endcord), with every automatic update from Endcord removed. It isn't made or supported by the Endcord team.
+
+- Updates only come from this repository, and only when signed with this fork's own key.
+- There is no release yet. Until there is one, [build it from source](#build).
+- The install links further down are Endcord's own, and install the original with Endcord's updater.
+- License: GPL-3.0-or-later, same as Endcord and Vencord.
+
+Everything below is Endcord's original README, apart from the build steps.
+
 # Endcord
 
 Endcord is a client mod for Discord. It loads with the official app and adds plugins, themes, and a settings panel inside Discord.
@@ -67,8 +78,8 @@ On macOS and Linux, run the installer again and choose **Uninstall Endcord**. Yo
 Node.js 22 or newer, and [pnpm](https://pnpm.io).
 
 ```sh
-git clone https://github.com/Endcord/Endcord.git
-cd Endcord
+git clone https://github.com/granndpa/endcord-strip.git
+cd endcord-strip
 pnpm install
 pnpm build
 pnpm inject

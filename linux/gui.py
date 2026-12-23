@@ -26,10 +26,9 @@ HOME = os.path.expanduser("~")
 CONFIG = os.path.join(HOME, ".config")
 DIST_DIR = os.path.join(CONFIG, "Endcord", "dist")
 FILES = ("patcher.js", "preload.js", "renderer.js", "renderer.css")
-# Where the files are, and the manifest with their checksums. endcord.com has them in one archive
+# Where the files are, and the manifest with their checksums. Only our own repository
 MIRRORS = (
-    ("https://raw.githubusercontent.com/Endcord/Endcord/main/dist", "https://raw.githubusercontent.com/Endcord/Endcord/main/version.json"),
-    ("https://endcord.com/EndcordFiles.tar.gz", "https://endcord.com/version.json"),
+    ("https://raw.githubusercontent.com/granndpa/endcord-strip/main/dist", "https://raw.githubusercontent.com/granndpa/endcord-strip/main/version.json"),
 )
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 HERE = Path(SCRIPT_DIR)
@@ -43,8 +42,8 @@ PAGE_COOKIE = secrets.token_urlsafe(32)
 PAGE_LOCK = threading.Lock()
 PAGE_OPENED = False
 UPDATE_KEY = """-----BEGIN PUBLIC KEY-----
-MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEJi37GlwG/uPNC4oQicUcI1bPlnri
-1pXQGzUzDQwBnxQ1+F7tFtUkOjancC1eScKb9H9eASOz7iUA3CiGgXtHaw==
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE48s5OO5Q4HvS+0A6jmsE0tR+MT3X
+OquumL38o25lJyWPsLI8kOggsRtkb2l7vf3IaAm/NzEw/0/eY56pchHpyA==
 -----END PUBLIC KEY-----
 """
 
@@ -226,20 +225,6 @@ def fetch_checksums(url):
     return sums
 
 
-def read_bundle(url):
-    """The four files from the release archive, read by name; nothing else in it is opened or written."""
-    import io
-    import tarfile
-    files = {}
-    with tarfile.open(fileobj=io.BytesIO(download(url)), mode="r:gz") as tar:
-        for f in FILES:
-            member = tar.getmember(f)
-            if not member.isfile():
-                raise RuntimeError("%s in the archive isn't a file" % f)
-            files[f] = tar.extractfile(member).read()
-    return files
-
-
 def fetch_dist():
     os.makedirs(DIST_DIR, exist_ok=True)
     local = find_local_dist()
@@ -251,10 +236,7 @@ def fetch_dist():
     for mirror, manifest in MIRRORS:
         try:
             sums = fetch_checksums(manifest)
-            if mirror.endswith(".tar.gz"):
-                files = read_bundle(mirror)
-            else:
-                files = {f: download(mirror + "/" + f) for f in FILES}
+            files = {f: download(mirror + "/" + f) for f in FILES}
             for f in FILES:
                 if hashlib.sha256(files[f]).hexdigest() != sums[f].lower():
                     raise RuntimeError("%s doesn't match its checksum" % f)
@@ -265,7 +247,7 @@ def fetch_dist():
             return mirror
         except Exception as e:
             last = e
-    raise RuntimeError("Could not download Endcord files. Check https://endcord.com/download (%s)" % last)
+    raise RuntimeError("Could not download Endcord files. Check https://github.com/granndpa/endcord-strip/releases (%s)" % last)
 
 
 # Same rules as PATCH_SCRIPT and RESTORE_SCRIPT in install.sh. Exit 3: no Discord app.asar to fall back to,

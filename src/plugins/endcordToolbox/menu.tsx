@@ -10,6 +10,7 @@ import { IS_SAFE_MODE, restartInSafeMode } from "@api/SafeMode";
 import { Settings, useSettings } from "@api/Settings";
 import { openPluginModal, openSettingsTabModal, PluginsTab, ThemesTab, UpdaterTab } from "@components/settings";
 import { openShortcutsModal } from "@components/shortcuts";
+import { RELEASES_URL, UPDATE_RAW_URL, UPDATE_REPO_URL } from "@shared/updateSource";
 import { t } from "@utils/i18n";
 import { localStorage } from "@utils/localStorage";
 import { relaunch } from "@utils/native";
@@ -21,7 +22,7 @@ import type { ReactNode } from "react";
 
 import { settings } from ".";
 
-const ENDCORD_VERSION_URL = "https://raw.githubusercontent.com/Endcord/Endcord/main/version.json";
+const ENDCORD_VERSION_URL = `${UPDATE_RAW_URL}version.json`;
 const LS_LAST_SEEN_UPDATE = "endcord_last_seen_updatedAt";
 let _updateAvailable = false;
 let _latestVersion = "";
@@ -37,9 +38,9 @@ async function checkForUpdates(showToastIfNew = false) {
         const seenTs = Number(localStorage.getItem(LS_LAST_SEEN_UPDATE) ?? "0");
 
         _latestVersion = latestVersion;
-        // The manifest's signature doesn't cover this link, so only one to Endcord's own site is ever opened
+        // The manifest's signature doesn't cover this link, so only one to our own repository is ever opened
         const downloadUrl = String(data.downloadUrl ?? "");
-        _latestUrl = downloadUrl.startsWith("https://endcord.com/") ? downloadUrl : "";
+        _latestUrl = downloadUrl.startsWith(`${UPDATE_REPO_URL}/`) ? downloadUrl : "";
 
         const localTs: number = typeof BUILD_TIMESTAMP === "number" ? BUILD_TIMESTAMP : 0;
         if (latestTs > localTs && latestTs > seenTs) {
@@ -363,7 +364,7 @@ export const getAvailableUpdate = () => _updateAvailable ? _latestVersion : unde
 
 export function openUpdater() {
     if (UpdaterTab) openSettingsTabModal(UpdaterTab);
-    else EndcordNative.native.openExternal(_latestUrl || "https://github.com/Endcord/Endcord/releases");
+    else EndcordNative.native.openExternal(_latestUrl || RELEASES_URL);
 }
 
 export function ToolboxMenu({ onClose }: { onClose(): void; }) {

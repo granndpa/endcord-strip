@@ -1,5 +1,5 @@
 # Builds EndcordInstaller.exe from dist/ and runs its self-test. The exe and a zip of it go to dist\Installer, and a copy
-# of the exe next to this repo. Releases ship them from GitHub (scripts/githubRelease.mjs), never from the site
+# of the exe next to this repo. scripts/uploadRelease.mjs signs its hash
 $ErrorActionPreference = "Stop"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot

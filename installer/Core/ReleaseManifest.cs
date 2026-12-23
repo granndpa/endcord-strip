@@ -15,11 +15,11 @@ namespace EndcordInstaller.Core
     /// </summary>
     public static class ReleaseManifest
     {
-        public const string Url = "https://raw.githubusercontent.com/Endcord/Endcord/main/version.json";
+        public const string Url = "https://raw.githubusercontent.com/granndpa/endcord-strip/main/version.json";
         /// <summary>Endcord Desktop's manifest, signed with the same key (scripts/uploadRelease.mjs)</summary>
-        public const string DesktopUrl = "https://raw.githubusercontent.com/Endcord/EndcordDesktop/main/version.json";
+        public const string DesktopUrl = "https://raw.githubusercontent.com/granndpa/endcord-strip/main/desktop/version.json";
         // The release signing key's public half (src/main/updater/updateKey.pem), as its DER SubjectPublicKeyInfo
-        const string PublicKeyBase64 = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEJi37GlwG/uPNC4oQicUcI1bPlnri1pXQGzUzDQwBnxQ1+F7tFtUkOjancC1eScKb9H9eASOz7iUA3CiGgXtHaw==";
+        const string PublicKeyBase64 = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE48s5OO5Q4HvS+0A6jmsE0tR+MT3XOquumL38o25lJyWPsLI8kOggsRtkb2l7vf3IaAm/NzEw/0/eY56pchHpyA==";
         const int FetchTimeoutMs = 6000;
         const int MaxManifestBytes = 64 * 1024;
 

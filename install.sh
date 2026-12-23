@@ -1,7 +1,7 @@
 #!/bin/sh
 # Endcord installer for macOS and Linux.
 #
-#   sh -c "$(curl -fsSL https://endcord.com/install.sh)"
+#   sh -c "$(curl -fsSL https://raw.githubusercontent.com/granndpa/endcord-strip/main/install.sh)"
 #
 # Options (all optional; without them you get a menu):
 #   --install | --repair | --uninstall   choose the action
@@ -14,8 +14,7 @@
 
 set -eu
 
-VERSION_URL="${ENDCORD_VERSION_URL:-https://raw.githubusercontent.com/Endcord/Endcord/main/version.json}"
-SITE_VERSION_URL="${ENDCORD_SITE_VERSION_URL:-https://endcord.com/version.json}"
+VERSION_URL="${ENDCORD_VERSION_URL:-https://raw.githubusercontent.com/granndpa/endcord-strip/main/version.json}"
 FILES="patcher.js preload.js renderer.js renderer.css"
 # Discord's real app.asar is several MB; anything smaller is another mod's loader stub
 ORIGINAL_ASAR_MIN_SIZE=100000
@@ -54,7 +53,7 @@ OS=$(uname -s)
 case "$OS" in
     Darwin) ENDCORD_DIR="$HOME/Library/Application Support/Endcord" ;;
     Linux) ENDCORD_DIR="$HOME/.config/Endcord" ;;
-    *) fail "Endcord's installer supports macOS and Linux. On Windows, use EndcordInstaller.exe from https://endcord.com/download" ;;
+    *) fail "Endcord's installer supports macOS and Linux. On Windows, use EndcordInstaller.exe from https://github.com/granndpa/endcord-strip/releases" ;;
 esac
 DIST_DIR="$ENDCORD_DIR/dist"
 
@@ -225,8 +224,8 @@ verify_manifest() {
     manifest_value "$1" version | grep -Eq '^[A-Za-z0-9_.+-]{1,64}$' || fail "The current release is malformed, so it can't be verified. Try again later."
     cat > "$TMP/update-key.pem" <<'EOF'
 -----BEGIN PUBLIC KEY-----
-MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEJi37GlwG/uPNC4oQicUcI1bPlnri
-1pXQGzUzDQwBnxQ1+F7tFtUkOjancC1eScKb9H9eASOz7iUA3CiGgXtHaw==
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE48s5OO5Q4HvS+0A6jmsE0tR+MT3X
+OquumL38o25lJyWPsLI8kOggsRtkb2l7vf3IaAm/NzEw/0/eY56pchHpyA==
 -----END PUBLIC KEY-----
 EOF
     printf '%s' "$signature" | openssl base64 -d -A > "$TMP/signature" || fail "The release signature is damaged; nothing was installed."
@@ -240,29 +239,13 @@ EOF
 
 fetch_files() {
     say "Downloading Endcord..."
-    if download "$VERSION_URL?t=$(date +%s)" "$TMP/version.json" && has_checksums "$TMP/version.json"; then
-        verify_manifest "$TMP/version.json"
-        for f in $FILES; do
-            url=$(grep "^$f " "$TMP/assets" | cut -d' ' -f2)
-            download "$url" "$TMP/$f" || fail "Could not download $f"
-        done
-    else
-        # No verifiable release on GitHub yet: use the site's copy, which ships the same files in one archive
-        download "$SITE_VERSION_URL?t=$(date +%s)" "$TMP/version.json" || fail "Could not reach endcord.com or GitHub. Check your connection and try again."
-        has_checksums "$TMP/version.json" || fail "The current release has no checksums, so it can't be verified. Try again later."
-        verify_manifest "$TMP/version.json"
-        bundle=$(sed -n 's/.*"bundle"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$TMP/version.json" | head -n 1)
-        [ -n "$bundle" ] || fail "The current release has no download for macOS and Linux. Try again later."
-        download "$bundle" "$TMP/bundle.tar.gz" || fail "Could not download Endcord"
-        mkdir -p "$TMP/bundle"
-        # The archive isn't checked yet, so only the four files are taken out of it, by name and as this user's
-        # shellcheck disable=SC2086
-        tar -xzof "$TMP/bundle.tar.gz" -C "$TMP/bundle" $FILES || fail "The download was damaged; nothing was installed."
-        for f in $FILES; do
-            [ -f "$TMP/bundle/$f" ] || fail "The download is missing $f; nothing was installed."
-            cp "$TMP/bundle/$f" "$TMP/$f"
-        done
-    fi
+    download "$VERSION_URL?t=$(date +%s)" "$TMP/version.json" || fail "Could not reach GitHub, or there is no release yet. Check your connection and try again."
+    has_checksums "$TMP/version.json" || fail "The current release has no checksums, so it can't be verified. Try again later."
+    verify_manifest "$TMP/version.json"
+    for f in $FILES; do
+        url=$(grep "^$f " "$TMP/assets" | cut -d' ' -f2)
+        download "$url" "$TMP/$f" || fail "Could not download $f"
+    done
     for f in $FILES; do
         [ "$(sha256_of "$TMP/$f")" = "$(checksum_of "$f")" ] || fail "$f doesn't match its checksum; nothing was installed."
     done

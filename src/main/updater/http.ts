@@ -12,6 +12,7 @@ import { SIGNED_OUT_PAGE } from "@shared/bootGuard";
 import { ENDCORD_USER_AGENT } from "@shared/endcordUserAgent";
 import { IpcEvents } from "@shared/IpcEvents";
 import { isDiscordOrigin } from "@shared/trustedOrigins";
+import { RELEASES_URL, UPDATE_RAW_URL, UPDATE_REPO, UPDATE_REPO_URL } from "@shared/updateSource";
 import { createHash, verify } from "crypto";
 import { app, BrowserWindow, Notification } from "electron";
 import updateKey from "file://updateKey.pem";
@@ -23,8 +24,7 @@ import gitHash from "~git-hash";
 import { ENDCORD_FILES, MANIFEST_URL, serializeErrors, UpdateTrust } from "./common";
 import { confirmUpdate, finishSwap, getRollbackStatus, initUpdateRollback, isRejectedUpdate, keepPreviousVersion, takeRollbackNotice } from "./rollback";
 
-const API_BASE = "https://api.github.com/repos/Endcord/Endcord";
-const ASSET_HOSTS = ["raw.githubusercontent.com"];
+const API_BASE = `https://api.github.com/repos/${UPDATE_REPO}`;
 
 interface PendingAsset {
     name: string;
@@ -70,8 +70,8 @@ async function calculateGitChanges() {
 
 function isAllowedAssetUrl(url: string) {
     try {
-        const { protocol, hostname } = new URL(url);
-        return protocol === "https:" && ASSET_HOSTS.includes(hostname);
+        // Parsed first, so "../" can't lead out of our own repository
+        return new URL(url).href.startsWith(UPDATE_RAW_URL);
     } catch {
         return false;
     }
@@ -118,7 +118,7 @@ function needsNewApp(version: string, hash: string) {
         announcedApp = hash;
         const [title, body] = NEW_APP_WORDS[app.getLocale().slice(0, 2)] ?? NEW_APP_WORDS.en;
         const notice = new Notification({ title, body });
-        notice.on("click", () => openExternally("https://endcord.com/download#endcord-desktop"));
+        notice.on("click", () => openExternally(RELEASES_URL));
         notice.show();
     }
     return true;
@@ -238,7 +238,7 @@ async function swapInUpdates() {
     return true;
 }
 
-handleIpc(IpcEvents.GET_REPO, serializeErrors(() => "https://github.com/Endcord/Endcord"));
+handleIpc(IpcEvents.GET_REPO, serializeErrors(() => UPDATE_REPO_URL));
 handleIpc(IpcEvents.GET_UPDATES, serializeErrors(calculateGitChanges));
 handleIpc(IpcEvents.UPDATE, serializeErrors(fetchUpdates));
 handleIpc(IpcEvents.BUILD, serializeErrors(applyUpdates));
@@ -303,7 +303,7 @@ async function healStuckStart(win: BrowserWindow) {
         const words = (table: typeof HEALED_WORDS) => table[app.getLocale().slice(0, 2)] ?? table.en;
         if (RendererSettings.store.autoUpdate === false) {
             healed = true;
-            notify(words(UPDATE_OFF_WORDS), () => openExternally("https://endcord.com/download"));
+            notify(words(UPDATE_OFF_WORDS), () => openExternally(RELEASES_URL));
             return;
         }
 

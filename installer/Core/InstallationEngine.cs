@@ -928,7 +928,7 @@ namespace EndcordInstaller.Core
 
             try { File.Delete(path); } catch { }
             throw new InstallerException(FailureKind.PayloadMissing,
-                name + " does not match the hash this installer was built with. Download the installer again from https://endcord.com/download", name);
+                name + " does not match the hash this installer was built with. Download the installer again from https://github.com/granndpa/endcord-strip/releases", name);
         }
 
         public static void ExtractPayloadAsset(string name, string dest, CancellationToken ct)

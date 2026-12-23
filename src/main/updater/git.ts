@@ -6,6 +6,7 @@
 
 import { handleIpc } from "@main/utils/ipc";
 import { IpcEvents } from "@shared/IpcEvents";
+import { isOwnRepo, UPDATE_REPO_URL } from "@shared/updateSource";
 import { execFile as cpExecFile } from "child_process";
 import { join } from "path";
 import { promisify } from "util";
@@ -34,8 +35,15 @@ async function getRepo() {
         .replace(/\.git$/, "");
 }
 
+/** A pull is built and run, so it only ever comes from our own repository, whatever origin was changed to */
+async function requireOwnRepo() {
+    const origin = (await git("remote", "get-url", "origin")).stdout.trim();
+    if (!isOwnRepo(origin)) throw new Error(`Updates only come from ${UPDATE_REPO_URL}, but origin is ${origin}`);
+}
+
 async function calculateGitChanges() {
-    await git("fetch");
+    await requireOwnRepo();
+    await git("fetch", "origin");
 
     const branch = (await git("branch", "--show-current")).stdout.trim();
 
@@ -55,7 +63,10 @@ async function calculateGitChanges() {
 }
 
 async function pull() {
-    const res = await git("pull");
+    await requireOwnRepo();
+    // Named, because a branch can be set up to pull from another remote than origin
+    const branch = (await git("branch", "--show-current")).stdout.trim();
+    const res = await git("pull", "origin", branch);
     return res.stdout.includes("Fast-forward");
 }
 

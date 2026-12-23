@@ -1,5 +1,5 @@
-// Endcord 4b4beee
-// Version: 4.1.4
+// Endcord 4fca36d
+// Version: 4.1.5
 // Standalone: true
 // Platform: Universal
 // Updater Disabled: false

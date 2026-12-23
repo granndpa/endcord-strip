@@ -113,4 +113,7 @@ export function initMemoryTrim(win: BrowserWindow) {
     win.on("show", onShown);
     win.on("restore", onShown);
     win.on("closed", onShown);
+
+    // Started in the tray, the window never sends "hide"
+    onHidden();
 }

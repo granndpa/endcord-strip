@@ -86,6 +86,9 @@ namespace EndcordInstaller.Core
     {
         public static readonly string[] PayloadFiles = { "patcher.js", "preload.js", "renderer.js", "renderer.css" };
 
+        /// <summary>Gives memory back to Windows while Discord is hidden (native/memory-helper). Endcord runs without it, and updates leave it alone.</summary>
+        public const string MemoryHelper = "EndcordMemoryHelper.exe";
+
         /// <summary>Optional override folder for payload assets (used by tests or dev mode).</summary>
         public static string CustomPayloadDirectory { get; set; }
 
@@ -313,6 +316,7 @@ namespace EndcordInstaller.Core
                         FileOps.Retry(() => File.Copy(src, dst, true), dst, ct);
                     }
                 }
+                InstallMemoryHelper(paths, ct);
                 FileOps.DeleteDirectory(paths.StagingDir, ct);
                 SyncClientLanguageSetting(paths, EndcordInstaller.Localization.Loc.CurrentLanguage);
                 step++;
@@ -818,6 +822,19 @@ namespace EndcordInstaller.Core
             }
             catch { }
             return null;
+        }
+
+        static void InstallMemoryHelper(InstallerPaths paths, CancellationToken ct)
+        {
+            try
+            {
+                string staged = Path.Combine(paths.StagingDir, MemoryHelper);
+                ExtractPayloadAsset(MemoryHelper, staged, ct);
+                string dst = Path.Combine(paths.Dist, MemoryHelper);
+                FileOps.Retry(() => File.Copy(staged, dst, true), dst, ct);
+            }
+            catch (OperationCanceledException) { throw; }
+            catch { }
         }
 
         static bool InstalledPayloadComplete(InstallerPaths paths)

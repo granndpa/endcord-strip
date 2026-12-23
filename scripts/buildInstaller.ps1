@@ -38,9 +38,19 @@ foreach ($pName in $payloadNames) {
     }
 }
 
+Write-Host "  -> Building the memory helper (Rust)" -ForegroundColor DarkGray
+$helperName = "EndcordMemoryHelper.exe"
+$helperDir = Join-Path $repoRoot "native\memory-helper"
+# cargo reports progress on stderr, which Stop would treat as a failure
+$ErrorActionPreference = "Continue"
+& cargo build --release --locked --quiet --manifest-path (Join-Path $helperDir "Cargo.toml")
+$ErrorActionPreference = "Stop"
+if ($LASTEXITCODE -ne 0) { throw "The memory helper did not build. It needs Rust: https://rustup.rs" }
+Copy-Item -LiteralPath (Join-Path $helperDir "target\release\$helperName") -Destination (Join-Path $distDir $helperName) -Force
+
 # The installer refuses any payload file whose hash isn't in this list, so a file planted next to the exe can't be installed
 $hashFile = Join-Path $distDir "payload.sha256"
-$hashLines = foreach ($pName in $payloadNames) {
+$hashLines = foreach ($pName in $payloadNames + $helperName) {
     $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $distDir $pName)).Hash.ToLowerInvariant()
     "$hash  $pName"
 }
@@ -63,6 +73,7 @@ $cscArgs = @(
     "/resource:`"$(Join-Path $repoRoot 'dist\preload.js')`",preload.js",
     "/resource:`"$(Join-Path $repoRoot 'dist\renderer.js')`",renderer.js",
     "/resource:`"$(Join-Path $repoRoot 'dist\renderer.css')`",renderer.css",
+    "/resource:`"$(Join-Path $distDir $helperName)`",$helperName",
     "/resource:`"$hashFile`",payload.sha256",
     "/resource:`"$(Join-Path $repoRoot 'assets/app_logo.png')`",app_logo.png",
     "/r:System.dll",

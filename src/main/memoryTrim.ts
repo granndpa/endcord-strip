@@ -13,10 +13,11 @@ import { dirname, join } from "path";
 // ask Chromium to behave as if the system were low on memory: it drops decoded images and Blink caches and
 // runs a full V8 garbage collection in every process. Nothing visible changes; the memory is simply returned
 // to the OS until the window is shown again.
-// Endcord Desktop on Windows then hands what its processes still hold back to Windows as well, through the app's own
-// small helper (desktop/trim/Trim.cs): Windows gives those pages to other programs that need memory and brings them back
-// as the window is used again. Hidden in the tray, the app then shows a few tens of MB in Task Manager
-const WORKING_SET_HELPER = IS_ENDCORD_DESKTOP && process.platform === "win32" ? join(dirname(process.execPath), "EndcordDesktopTrim.exe") : null;
+// On Windows it then hands what the processes still hold back to Windows as well, through a small helper: Windows gives
+// those pages to other programs that need memory and brings them back as the window is used again. In Discord's app that's
+// native/memory-helper, which the installer puts next to this file; Endcord Desktop has its own (desktop/trim/Trim.cs)
+const WORKING_SET_HELPER = process.platform !== "win32" ? null
+    : IS_DISCORD_DESKTOP ? join(__dirname, "EndcordMemoryHelper.exe") : join(dirname(process.execPath), "EndcordDesktopTrim.exe");
 const FIRST_TRIM_DELAY = 60_000;
 const REPEAT_TRIM_INTERVAL = 10 * 60_000;
 // The system takes a moment to reclaim pages after Chromium lets go of them
@@ -57,7 +58,14 @@ async function trim(win: BrowserWindow) {
 function emptyWorkingSets() {
     if (!WORKING_SET_HELPER || !existsSync(WORKING_SET_HELPER)) return Promise.resolve();
     const ids = app.getAppMetrics().map(({ pid }) => String(pid));
-    return new Promise<void>(resolve => execFile(WORKING_SET_HELPER, ids, { windowsHide: true, timeout: 10_000 }, () => resolve()));
+    const args = IS_DISCORD_DESKTOP ? [process.execPath, ...ids] : ids;
+    return new Promise<void>(resolve => execFile(WORKING_SET_HELPER, args, { windowsHide: true, timeout: 10_000 }, () => resolve()));
+}
+
+/** Reading pages back in could make a call stutter, so a call, or a page that can't tell, keeps its memory */
+function isInCall(win: BrowserWindow): Promise<boolean> {
+    return win.webContents.executeJavaScript("Endcord.Webpack.Common.SelectedChannelStore.getVoiceChannelId() != null")
+        .catch(() => true);
 }
 
 /**
@@ -69,7 +77,8 @@ export async function trimAndMeasure(win: BrowserWindow, { workingSets = false }
 
     await trim(win);
     await new Promise(resolve => setTimeout(resolve, SETTLE_TIME));
-    if (workingSets && !win.isDestroyed() && (!win.isVisible() || win.isMinimized())) await emptyWorkingSets();
+    const isOutOfSight = () => !win.isDestroyed() && (!win.isVisible() || win.isMinimized());
+    if (workingSets && isOutOfSight() && !await isInCall(win) && isOutOfSight()) await emptyWorkingSets();
 
     const freed = Math.max(0, before - usedKilobytes());
     freedKilobytes += freed;

@@ -354,6 +354,7 @@ namespace EndcordInstaller.Tests
             File.WriteAllText(Path.Combine(dir, "preload.js"), "// endcord preload\n");
             File.WriteAllText(Path.Combine(dir, "renderer.js"), "definePlugin({ name: \"AlwaysAnimate\" });\n");
             File.WriteAllText(Path.Combine(dir, "renderer.css"), "/* endcord css */\n");
+            File.WriteAllText(Path.Combine(dir, InstallationEngine.MemoryHelper), "helper");
         }
 
         static void TestPayloadIntegrity()
@@ -363,6 +364,7 @@ namespace EndcordInstaller.Tests
             try
             {
                 Assert(InstallationEngine.EmbeddedPayloadHash("patcher.js") != null, "This build should carry the payload hash list");
+                Assert(InstallationEngine.EmbeddedPayloadHash(InstallationEngine.MemoryHelper) != null, "This build should carry the memory helper");
 
                 string planted = Path.Combine(tmp, "patcher.js");
                 File.WriteAllText(planted, "require('child_process').exec('calc');\n");
@@ -567,6 +569,7 @@ namespace EndcordInstaller.Tests
                 // 2. Running it again over an Endcord that's already installed updates it
                 var det2 = ClientDetector.Detect(paths, null);
                 var updateOut = InstallationEngine.RunInstall(paths, det2.Installs, false, false, null, CancellationToken.None);
+                Assert(File.Exists(Path.Combine(paths.Dist, InstallationEngine.MemoryHelper)), "The memory helper should be installed next to Endcord");
                 Assert(updateOut.Success && updateOut.WasUpdate, "Second install should be recognized as seamless update");
 
                 // 2b. An installer older than the Endcord it finds (Endcord updated itself since) keeps the newer files, when

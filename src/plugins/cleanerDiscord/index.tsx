@@ -61,6 +61,7 @@ const settings = definePluginSettings({
     },
 });
 
+// Quests are matched as a whole word: "Message Requests" and "Requêtes" contain them too
 function buildCSS(): string {
     const hideNitroShop = settings.store.hideNitroShop !== false;
     const hideQuests = settings.store.hideQuests !== false;
@@ -84,9 +85,9 @@ body [aria-label*="Boutique" i] {
 
 ${hideQuests ? `
 body [href="/quest-home"],
-body [data-list-item-id*="quest" i],
-body [aria-label*="Quests" i],
-body [aria-label*="Quêtes" i] {
+body [data-list-item-id$="___quests"],
+body [aria-label~="Quests" i],
+body [aria-label~="Quêtes" i] {
     display: none !important;
 }
 ` : ""}

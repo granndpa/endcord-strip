@@ -343,5 +343,20 @@ try {
 check("the plugin list still lists it, saying to restart", staleItem?.name === "Gone" && /Restart Discord to load Gone/.test(staleItem.description), String(staleItem));
 check("a plugin that's there is listed as itself", stale.listItem("Here").name === "Here");
 
+// CleanerDiscord hides Quests by their names, and "Message Requests" has "quests" in it: its row above the DMs was hidden too
+const questRule = /\$\{hideQuests \? `\n([^{]+)\{/.exec(readFileSync(join(ROOT, "src", "plugins", "cleanerDiscord", "index.tsx"), "utf-8").replaceAll("\r\n", "\n"))?.[1] ?? "";
+const questSelectors = [...questRule.matchAll(/\[([\w-]+)([~$^*|]?)="([^"]+)"( i)?\]/g)];
+const hidesQuest = attributes => questSelectors.some(([, name, operator, wanted, ignoreCase]) => {
+    const fold = text => ignoreCase ? text.toLowerCase() : text;
+    const value = fold(attributes[name] ?? ""), part = fold(wanted);
+    return { "": value === part, "~": value.split(/\s+/).includes(part), "$": value.endsWith(part), "^": value.startsWith(part), "*": value.includes(part) }[operator];
+});
+check("CleanerDiscord's Quests rule is found", questSelectors.length >= 3, questRule);
+check("it hides Quests", hidesQuest({ href: "/quest-home" }) && hidesQuest({ "data-list-item-id": "private-channels-uid_1___quests" }) && hidesQuest({ "aria-label": "Quests" }) && hidesQuest({ "aria-label": "Quêtes" }));
+check("and leaves requests alone", ![
+    { href: "/message-requests", "data-list-item-id": "private-channels-uid_1___messageRequests" },
+    { "aria-label": "Message Requests" }, { "aria-label": "Friend Requests" }, { "aria-label": "Requêtes de message" }
+].some(hidesQuest));
+
 console.log(failed ? `\n${failed} FAILED` : "\nALL PASSED");
 process.exit(failed ? 1 : 0);

@@ -2,6 +2,12 @@
 
 What changed in each Endcord release. Every release is signed, and the updater checks the signature before it installs anything; [SECURITY.md](SECURITY.md) explains how to check a release yourself.
 
+## 4.1.6 (2026-12-24)
+
+### Fixed
+
+- CleanerDiscord no longer hides Message Requests along with Quests.
+
 ## 4.1.5 (2026-12-23)
 
 ### Changed

@@ -103,13 +103,14 @@ Plugin ideas and fixes go through pull requests. Read [CONTRIBUTING.md](CONTRIBU
 
 Endcord strip hands Discord's idle memory back to Windows once you've been in another app for a minute, or Discord has been minimized or in the tray that long. It never does that during a call.
 
-| Discord Stable with Endcord strip 4.1.4 | Memory |
+| Discord Stable with Endcord strip | Memory |
 |---|---:|
 | Just started | about 570 MB |
-| Window open, in use | 700 to 780 MB |
+| Window open, in use | 700 to 1,100 MB |
+| Window open, but in another app for over a minute | about 450 MB |
 | Hidden in the tray | 260 to 350 MB |
 
-Private memory of all Discord processes together, measured on one Windows 11 laptop on 23 December 2026. Yours will differ with your servers and plugins. 4.1.4 only does this while Discord is hidden; doing it while you're in another app came after it. Endcord's own comparison with other mods, made before this fork, is in [benchmark](benchmark/README.md).
+Private memory of all Discord processes together, measured on one Windows 11 laptop on 23 December 2026. Yours will differ with your servers and plugins. In the run with another app in use, it went from about 810 MB to 360 MB and settled at 450 MB; the memory is handed to Windows for other programs, not deleted. 4.1.4 only does this while Discord is hidden. Endcord's own comparison with other mods, made before this fork, is in [benchmark](benchmark/README.md).
 
 ## Endcord Desktop
 

@@ -2,6 +2,17 @@
 
 What changed in each Endcord release. Every release is signed, and the updater checks the signature before it installs anything; [SECURITY.md](SECURITY.md) explains how to check a release yourself.
 
+## 4.1.5 (2026-12-23)
+
+### Changed
+
+- Discord's idle memory also goes back to Windows once you've been in another app for a minute, not only while Discord is minimized or in the tray. In one run with the window open it went from about 810 to 450 MB.
+- During a call this only happens to cached memory, and only while Discord is hidden.
+
+### Fixed
+
+- Memory is handed back after a call too. Discord remembers the last voice channel, and Endcord took that for a call that was still going.
+
 ## 4.1.4 (2026-12-23)
 
 The first release of [endcord-strip](https://github.com/granndpa/endcord-strip), an unofficial fork. Entries below this one are Endcord's own.

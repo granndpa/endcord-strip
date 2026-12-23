@@ -12,9 +12,12 @@ import { relaunch } from "@utils/native";
 import { wordsFromCamel, wordsToTitle } from "@utils/text";
 import { OptionType, Plugin } from "@utils/types";
 
-import Plugins from "~plugins";
+import Plugins, { getPluginListInfo } from "~plugins";
+
+import { listItem } from "./listItems";
 
 export interface SettingEntry {
+    /** May be a list item, see realPlugin */
     plugin: Plugin;
     key: string;
     title: string;
@@ -26,13 +29,35 @@ export interface SettingEntry {
 let index: { lang: string; entries: SettingEntry[]; } | undefined;
 let restartAsked = false;
 
-/** Every plugin's settings by name and description. Builds once per language, and loads every plugin to do it */
+/** Every plugin's settings by name and description. Builds once per language. Only loads the plugins whose settings the build couldn't read */
 export function getSettingEntries() {
     const lang = getCurrentLang();
     if (index?.lang === lang) return index.entries;
 
     const entries: SettingEntry[] = [];
+    const add = (plugin: Plugin, key: string, name = "", description = "") => {
+        name ||= wordsToTitle(wordsFromCamel(key));
+        const title = t(name);
+        const translated = description && t(description);
+
+        entries.push({
+            plugin,
+            key,
+            title,
+            description: translated,
+            haystack: `${name}\n${title}\n${description}\n${translated}`.toLowerCase()
+        });
+    };
+
     for (const name of Object.keys(Plugins)) {
+        const info = getPluginListInfo(name);
+        if (info && (info.h || !info.s)) continue;
+        if (info?.o) {
+            const item = listItem(name);
+            for (const setting of info.o) add(item, ...setting);
+            continue;
+        }
+
         let plugin: Plugin;
         try {
             plugin = Plugins[name];
@@ -54,18 +79,7 @@ export function getSettingEntries() {
                 // Some decide from the plugin's live state, which isn't there while it's off
             }
 
-            const name = setting.displayName ?? wordsToTitle(wordsFromCamel(key));
-            const description = setting.description ?? "";
-            const title = t(name);
-            const translated = description && t(description);
-
-            entries.push({
-                plugin,
-                key,
-                title,
-                description: translated,
-                haystack: `${name}\n${title}\n${description}\n${translated}`.toLowerCase()
-            });
+            add(plugin, key, setting.displayName, setting.description);
         }
     }
 

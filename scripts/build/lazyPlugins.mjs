@@ -98,9 +98,10 @@ let ts = /** @type {any} */ (undefined);
 /**
  * The plugin list's view of a lazy plugin, read from its source: d description, t tags, q search terms,
  * p dependencies, h hidden, s has settings, w the keys of its authors in Devs, k its sensitive settings ("*" when one
- * couldn't be named, and its code has to be asked), x something above couldn't be read (the list then loads the
+ * couldn't be named, and its code has to be asked), o its settings as [key, name, description] for the settings search
+ * (left out when one couldn't be read, and its code has to be asked), x something above couldn't be read (the list then loads the
  * plugin). Short keys: this ships in renderer.js for every lazy plugin
- * @typedef {{ d: string, t?: string[], q?: string[], p?: string[], h?: 1, s?: 1, w?: string[], k?: string[], x?: 1 }} PluginListInfo
+ * @typedef {{ d: string, t?: string[], q?: string[], p?: string[], h?: 1, s?: 1, w?: string[], k?: string[], o?: string[][], x?: 1 }} PluginListInfo
  */
 /** @type {Record<string, "d" | "t" | "q" | "p" | "h">} */
 const LIST_FIELDS = { description: "d", tags: "t", searchTerms: "q", dependencies: "p", hidden: "h" };
@@ -229,6 +230,76 @@ async function collectSensitiveKeys(dir) {
 }
 
 /**
+ * What the settings search shows of a plugin's settings, or null when any of it isn't written out as plain text
+ * @param {string} dir
+ * @returns {Promise<string[][] | null>}
+ */
+async function collectSettings(dir) {
+    const s = await stat(dir);
+    const files = s.isDirectory() ? await listSourceFiles(dir) : [dir];
+    /** @type {string[][]} */
+    const settings = [];
+    let calls = 0;
+    let unreadable = false;
+
+    /** @param {import("typescript").ObjectLiteralElementLike} prop */
+    const readSetting = prop => {
+        const def = ts.isPropertyAssignment(prop) && (ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name)) ? prop.initializer : undefined;
+        if (!def || !ts.isObjectLiteralExpression(def)) return false;
+
+        let type = "", name = "", description = "", hidden = false;
+        for (const field of def.properties) {
+            const key = field.name && (ts.isIdentifier(field.name) || ts.isStringLiteral(field.name)) ? field.name.text : undefined;
+            if (key === undefined) return false;
+            if (!["type", "displayName", "description", "hidden"].includes(key)) continue;
+            if (!ts.isPropertyAssignment(field)) return false;
+
+            const { initializer } = field;
+            if (key === "type") {
+                if (!ts.isPropertyAccessExpression(initializer) || !ts.isIdentifier(initializer.expression) || initializer.expression.text !== "OptionType") return false;
+                type = initializer.name.text;
+                continue;
+            }
+            const value = staticValue(initializer);
+            if (key === "hidden") {
+                if (typeof value !== "boolean") return false;
+                hidden = value;
+            } else {
+                if (typeof value !== "string") return false;
+                if (key === "description") description = value;
+                else name = value;
+            }
+        }
+        if (!type) return false;
+        if (hidden || type === "CUSTOM" || type === "COMPONENT") return true;
+
+        const setting = [/** @type {any} */ (prop.name).text, name, description];
+        while (!setting.at(-1)) setting.pop();
+        settings.push(setting);
+        return true;
+    };
+
+    for (const file of files) {
+        const source = await readFile(file, "utf-8");
+        if (!source.includes("definePluginSettings")) continue;
+
+        ts ??= (await import("typescript")).default;
+        const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, false, file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+        /** @param {import("typescript").Node} node */
+        const visit = node => {
+            if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === "definePluginSettings") {
+                calls++;
+                const [def] = node.arguments;
+                if (!def || !ts.isObjectLiteralExpression(def) || !def.properties.every(readSetting)) unreadable = true;
+            }
+            ts.forEachChild(node, visit);
+        };
+        visit(sf);
+    }
+    return calls === 1 && !unreadable ? settings : null;
+}
+
+/**
  * Old plugin names this plugin migrates settings from, or null if a migration call can't be read statically.
  * @param {string} dir
  * @returns {Promise<string[] | null>}
@@ -289,6 +360,8 @@ export function createLazyPluginAnalyzer() {
         if (!flags) return { lazy: false, loadsWith };
         const sensitive = await collectSensitiveKeys(entryPath);
         if (sensitive.length) flags.info.k = sensitive;
+        const settings = flags.info.s ? await collectSettings(entryPath) : null;
+        if (settings) flags.info.o = settings;
 
         return { lazy: true, ...flags, migratesFrom, loadsWith };
     };

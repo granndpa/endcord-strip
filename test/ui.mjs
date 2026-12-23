@@ -281,7 +281,11 @@ const STALE_STUB = `
     export const brokenPlugins = {};
     Object.defineProperty(brokenPlugins, "Broken", { get: broken, enumerable: true });
     export default plugins;
-    export const getPluginListInfo = () => undefined;
+    // Its settings were read by the build, so searching them must not run its code
+    let ran = false;
+    Object.defineProperty(plugins, "Listed", { get() { ran = true; return gone(); }, enumerable: true });
+    export const listedRan = () => ran;
+    export const getPluginListInfo = name => name === "Listed" ? { d: "", s: 1, o: [["fadeTime", "", "How long it glows"], ["accent", "Glow colour"]] } : undefined;
     export const getPluginFlag = () => false;
     export const isSettingHidden = () => false;
     export const hasAnyVisibleSettings = () => false;
@@ -297,7 +301,7 @@ await esbuild.build({
         contents: `
             export { searchSettings } from "./src/components/settings/tabs/plugins/settingsIndex";
             export { listItem } from "./src/components/settings/tabs/plugins/listItems";
-            export { brokenPlugins } from "~plugins";
+            export { brokenPlugins, listedRan } from "~plugins";
         `,
         resolveDir: ROOT,
         loader: "ts"
@@ -325,6 +329,10 @@ check("searching settings skips a plugin whose code is gone", Array.isArray(stal
 check("and asks for a restart, once", globalThis.__notices.length === 1 && /Restart Discord/.test(globalThis.__notices[0][0]), globalThis.__notices);
 stale.searchSettings("volume");
 check("searching again doesn't ask again", globalThis.__notices.length === 1);
+
+const listedHits = stale.searchSettings("glow");
+check("settings the build read are found, named and described", listedHits.length === 2 && listedHits[0].title === "Fade Time" && listedHits[0].description === "How long it glows" && listedHits[1].title === "Glow colour" && listedHits[1].plugin.name === "Listed", listedHits);
+check("without running the plugin's code", !stale.listedRan());
 
 let staleItem;
 try {

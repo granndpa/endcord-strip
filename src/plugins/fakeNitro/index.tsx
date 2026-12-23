@@ -195,7 +195,7 @@ export default definePlugin({
                     predicate: () => settings.store.enableStreamQualityBypass
                 },
                 {
-                    match: /(?<=\{)(?=return"high"===\i\?\i\(\i\.\i\.STREAM_HIGH_QUALITY,\i\))/,
+                    match: /(?<=\{)(?=return"high"===\i\?[^{}]{0,200}\i\.\i\.STREAM_HIGH_QUALITY,\i\))/,
                     replace: "return true;",
                     predicate: () => settings.store.enableStreamQualityBypass
                 },

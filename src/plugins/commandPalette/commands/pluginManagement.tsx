@@ -95,7 +95,7 @@ function settingItems(query: string): PaletteListItem[] {
         actions: [{
             id: "open",
             label: "Open Setting",
-            run: () => openPluginModal(plugin, undefined, key)
+            run: () => openPluginModal(realPlugin(plugin), undefined, key)
         }]
     }));
 }

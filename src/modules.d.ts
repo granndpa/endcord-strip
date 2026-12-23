@@ -50,6 +50,8 @@ declare module "~plugins" {
         h?: 1;
         /** has settings */
         s?: 1;
+        /** its settings as [key, name, description], when all of them could be read */
+        o?: [key: string, name?: string, description?: string][];
         /** its authors' keys in Devs, when all of them are written that way */
         w?: string[];
         /** its sensitive settings; "*" when one couldn't be named and the plugin itself has to be asked */

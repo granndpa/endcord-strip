@@ -114,9 +114,10 @@ export default definePlugin({
                 },
                 {
                     // Adds the alternative formatting for several users typing
-                    // users.length > 3 && (component = intl(key))
-                    match: /(&&\(\i=)\i\.\i\.format\(\i\.\i#{intl::SEVERAL_USERS_TYPING_STRONG},\{\}\)/,
-                    replace: "$1$self.buildSeveralUsers({ users: arguments[0]?.typingUserObjects, count: arguments[0]?.typingUserObjects?.length - 2, guildId: arguments[0]?.channel?.guild_id })",
+                    // function(names, custom){... names.length > 3 ? intl(key) : ""}(names, custom)
+                    // Called with the component's props as this, since the function has its own arguments
+                    match: /(\.length>3\?)\i\.\i\.format\(\i\.\i#{intl::SEVERAL_USERS_TYPING_STRONG},\{\}\)(:""\})\((?=\i,\i\))/,
+                    replace: "$1$self.buildSeveralUsers({ users: this?.typingUserObjects, count: this?.typingUserObjects?.length - 2, guildId: this?.channel?.guild_id })$2.call(arguments[0],",
                     predicate: () => settings.store.alternativeFormatting
                 }
             ]

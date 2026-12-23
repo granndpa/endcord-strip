@@ -174,6 +174,30 @@ function ExcludedPluginsList({ search }: { search: string; }) {
     );
 }
 
+// The list follows once typing pauses, so a letter never waits for the cards of the one before it
+const SEARCH_PAUSE = 120;
+
+function SearchBox({ onSearch }: { onSearch(query: string): void; }) {
+    const { t } = useI18n();
+    const [typed, setTyped] = useState("");
+    const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+    useEffect(() => () => clearTimeout(timer.current), []);
+
+    return (
+        <TextInput
+            inputClassName={cl("filter-control")}
+            placeholder={t("Search plugins and their settings...")}
+            value={typed}
+            onChange={(query: string) => {
+                setTyped(query);
+                clearTimeout(timer.current);
+                timer.current = setTimeout(() => onSearch(query), SEARCH_PAUSE);
+            }}
+            autoFocus
+        />
+    );
+}
+
 const FIRST_CARDS = 30;
 const CARDS_PER_FRAME = 50;
 
@@ -251,15 +275,21 @@ function PluginSettings() {
     const hasUserPlugins = useMemo(() => !IS_STANDALONE && Object.values(PluginMeta).some(m => m.userPlugin), []);
 
     const [searchValue, setSearchValue] = useState({ value: "", tags: [] as PluginTag[], status: SearchStatus.ALL });
+    // Render the first cards right away and the rest over the next frames, instead of all ~500 before anything shows
+    const [drawn, setDrawn] = useState(FIRST_CARDS);
+    const changeFilter = (change: (prev: typeof searchValue) => typeof searchValue) => {
+        setDrawn(FIRST_CARDS);
+        setSearchValue(change);
+    };
 
     const search = searchValue.value.toLowerCase();
     const onSearch = (query: string) => {
-        setSearchValue(prev => ({ ...prev, value: query }));
+        changeFilter(prev => ({ ...prev, value: query }));
         const word = query.trim().toLowerCase();
         if (word === "panda") peek(t("that's me! 🐼 no plugin, just a panda"));
         else if (word === "bamboo") peek(t("no bamboo plugin… yet 🎋"));
     };
-    const onStatSelect = (status: SearchStatus) => setSearchValue(prev => ({ ...prev, status: prev.status === status ? SearchStatus.ALL : status }));
+    const onStatSelect = (status: SearchStatus) => changeFilter(prev => ({ ...prev, status: prev.status === status ? SearchStatus.ALL : status }));
     const isFiltering = search.length > 0 || searchValue.tags.length > 0 || searchValue.status !== SearchStatus.ALL;
 
     // From 3 characters on, setting names match too ("volume" finds plugins with a volume setting)
@@ -383,8 +413,6 @@ function PluginSettings() {
         if (scroller) scroller.scrollTop += shift;
     });
 
-    // Render the first cards right away and the rest over the next frames, instead of all ~500 before anything shows
-    const [drawn, setDrawn] = useState(FIRST_CARDS);
     useEffect(() => {
         if (drawn >= plugins.length) return;
         const frame = requestAnimationFrame(() => setDrawn(n => n + CARDS_PER_FRAME));
@@ -410,13 +438,7 @@ function PluginSettings() {
 
             <ErrorBoundary noop>
                 <div className={Margins.top16}>
-                    <TextInput
-                        inputClassName={cl("filter-control")}
-                        placeholder={t("Search plugins and their settings...")}
-                        value={searchValue.value}
-                        onChange={onSearch}
-                        autoFocus
-                    />
+                    <SearchBox onSearch={onSearch} />
                 </div>
             </ErrorBoundary>
 
@@ -432,7 +454,7 @@ function PluginSettings() {
                             { label: t("Show API Plugins"), value: SearchStatus.API_PLUGINS },
                         ].filter(isTruthy)}
                         serialize={String}
-                        select={status => setSearchValue(prev => ({ ...prev, status }))}
+                        select={status => changeFilter(prev => ({ ...prev, status }))}
                         isSelected={v => v === searchValue.status}
                         closeOnSelect={true}
                         placeholder={t("Filter by Type")}
@@ -440,7 +462,7 @@ function PluginSettings() {
                     <SearchableSelect
                         options={PluginTags.map(tag => ({ label: t(tag), value: tag }))}
                         value={searchValue.tags}
-                        onChange={tags => setSearchValue(prev => ({ ...prev, tags }))}
+                        onChange={tags => changeFilter(prev => ({ ...prev, tags }))}
                         closeOnSelect={false}
                         placeholder={t("Filter by Tags")}
                         multi

@@ -53,7 +53,6 @@ const MUTATIONS = [
     ["Message logger takes any extension", "src/plugins/messageLoggerEnhanced/native/index.ts", "!SAFE_EXTENSION.test(cleanExt) || ", ""],
     ["Message logger takes any id", "src/plugins/messageLoggerEnhanced/native/index.ts", "if (!SAFE_ATTACHMENT_ID.test(attachment.id)) {", "if (false) {"],
     ["PDF limit can be switched off", "src/plugins/pdf-viewer/native.ts", "Math.min(Number(maxBytes) || 0, MAX_PDF_BYTES)", "maxBytes"],
-    ["Quest id can hold a host", "src/plugins/questify/native.ts", "if (!/^\\d+$/.test(appId)) {", "if (false) {"],
     ["Rollback puts back a kept copy that changed", "src/main/updater/rollback.ts", "sha256(join(PREVIOUS_DIR, name)) !== state.previous![name]", "false"],
     ["A rejection never expires", "src/main/updater/rollback.ts", "Date.now() - (rejection.at ?? 0) < REJECTION_TTL", "true"],
     ["S3 uploads reach the local network", "src/plugins/fileUpload/native.ts", "const response = await fetchPublicUrl(uploadUrl, { method: \"PUT\", headers: { ...headers }, body: new Uint8Array(fileBuffer) });", "const response = await fetch(uploadUrl, { method: \"PUT\", headers, body: new Blob([fileBuffer]) });"],

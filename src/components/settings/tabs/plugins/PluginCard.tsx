@@ -13,7 +13,6 @@ import { Settings, useSettings } from "@api/Settings";
 import { EndcordModal } from "@components/EndcordModal";
 import { CogWheel, InfoIcon } from "@components/Icons";
 import { AddonCard } from "@components/settings/AddonCard";
-import { BAN_RISK } from "@utils/banRisk";
 import { useI18n } from "@utils/i18n";
 import { relaunch } from "@utils/native";
 import { Plugin } from "@utils/types";
@@ -201,7 +200,6 @@ function Card({ plugin, disabled, onRestartNeeded, onMouseEnter, onMouseLeave, i
             description={tPluginDesc(plugin.name, plugin.description)}
             isNew={isNew}
             isPopular={isPopular}
-            banRisk={BAN_RISK[plugin.name]}
             needsFix={!IS_SAFE_MODE && isEnabled() && getPatchProblemCount(plugin.name) > 0}
             enabled={sliding ?? isEnabled()}
             setEnabled={onSwitch}

@@ -33,8 +33,8 @@ export const CspPolicies: PolicyMap = {
     "127.0.0.1:*": ThemeSrc,
 
     "*.github.io": ThemeSrc, // GitHub pages, used by most themes
-    // GitHub content and raw files: used by most themes, and for the sounds of Moyai, KeyboardSounds, Jumpscare,
-    // WaitForSlot and WebcamStartNotifier (github.com/.../raw/... redirects to raw.githubusercontent.com).
+    // GitHub content and raw files: used by most themes, and for the sounds of Moyai, KeyboardSounds, Jumpscare
+    // and WebcamStartNotifier (github.com/.../raw/... redirects to raw.githubusercontent.com).
     // Plugins like ClearURLs, Animalese and the Control Center's version check fetch from here too
     "github.com": [...ImageAndCssSrc, "media-src"],
     "raw.githubusercontent.com": [...ImageAndCssSrc, "media-src"],

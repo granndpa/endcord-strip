@@ -137,7 +137,6 @@ export { IpcEvents } from "./src/shared/IpcEvents";
 export * as uploader from "./src/plugins/fileUpload/native";
 export * as recorder from "./src/plugins/callrecorder/native";
 export * as gpu from "./src/plugins/gpuBinder/native";
-export * as questify from "./src/plugins/questify/native";
 export * as openInApp from "./src/plugins/openInApp/native";
 export * as zipPlusNative from "./src/plugins/ZIPplus/native";
 export * as audioNative from "./src/plugins/betterAudioPlayer/native";
@@ -546,9 +545,7 @@ for (const url of ["https://evil.example/", "https://cdn.discordapp.com.evil.exa
 for (const url of ["https://cdn.discordapp.com/a.png", "https://CDN.discordapp.com/a.png", "https://media.discordapp.net/a.png"])
     check(`allowlist accepts ${url}`, m.parseAllowedUrl(url, m.DISCORD_CDN_HOSTS).protocol === "https:");
 
-// ---- Questify, OpenInApp, YoutubeAdblock, extensions ----------------------------------------------
-const quest = await m.questify.complete(null, "evil.example/#", "code", 1, "q");
-check("questify refuses a host in the app id", quest.success === false && quest.error === "Invalid application ID", quest);
+// ---- OpenInApp, YoutubeAdblock, extensions ----------------------------------------------
 const redirectOf = url => m.openInApp.resolveRedirect(null, url).catch(e => `ERR ${e.message}`);
 check("redirect loop ends", await redirectOf("https://spotify.link/start") === "ERR Too many redirects" && globalThis.__hops === 6, globalThis.__hops);
 check("short link check only asks for headers", globalThis.__hopMethod === "HEAD", globalThis.__hopMethod);

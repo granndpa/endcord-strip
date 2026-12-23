@@ -14,7 +14,6 @@ import { EndcordModal } from "@components/EndcordModal";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { RenderModalProps, User } from "@endcord/discord-types";
 import { debounce } from "@shared/debounce";
-import { BAN_RISK, BAN_RISK_LEAD } from "@utils/banRisk";
 import { Devs, REPO_URL } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { useI18n } from "@utils/i18n";
@@ -210,12 +209,6 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
                     <div>
                         <Forms.FormText>{tPluginDesc(plugin.name, plugin.description)}</Forms.FormText>
                         {!!plugin.tags?.length && <PluginTags tags={plugin.tags} />}
-                        {BAN_RISK[plugin.name] && (
-                            <div className={cl("ban-risk")} role="note">
-                                <BaseText size="sm" weight="semibold">{t("Ban risk")}</BaseText>
-                                <BaseText size="sm">{t(BAN_RISK_LEAD)} {t(BAN_RISK[plugin.name])} {t("Use it on an account you can afford to lose.")}</BaseText>
-                            </div>
-                        )}
                     </div>
                 </div>
             }

@@ -9,7 +9,6 @@ import { getChosenPlugins, IS_SAFE_MODE, isChoosablePlugin } from "@api/SafeMode
 import { PluginProfile, Settings } from "@api/Settings";
 import { takeSnapshot } from "@api/SettingsSnapshots";
 import { BroadcastIcon, GamepadIcon, HeartIcon, PawIcon, ShieldCheckIcon, SlidersIcon, SparkleIcon } from "@components/EndcordIcons";
-import { BAN_RISK } from "@utils/banRisk";
 import { Logger } from "@utils/Logger";
 import type { IconProps } from "@utils/types";
 import type { ComponentType } from "react";
@@ -28,7 +27,7 @@ export interface StarterPack {
     recommended?: boolean;
 }
 
-/** Most-enabled plugins, in order. Marked in the Plugins tab and used for the Popular pack, minus the ones below */
+/** Most-enabled plugins, in order. Marked in the Plugins tab and used for the Popular pack, minus the fun ones below */
 export const POPULAR_PLUGIN_ORDER: readonly string[] = [
     "CustomProfile",
     "MessageLogger",
@@ -37,19 +36,11 @@ export const POPULAR_PLUGIN_ORDER: readonly string[] = [
     "SmoothType",
     "ViewIcons",
     "ThemeLibrary",
-    "SpotifyLyricsStatus",
     "oneko",
     "PlatformIndicators",
     "RelationshipNotifier",
     "SilentTyping",
-    "FakeMute",
 ];
-
-/**
- * Popular, but left for each person to turn on: SpotifyLyricsStatus changes the custom status everyone sees, and needs
- * Spotify connected first
- */
-const POPULAR_BY_CHOICE: readonly string[] = ["SpotifyLyricsStatus"];
 
 /**
  * Fun plugins (pets, sparkles, effects). Never part of a preselected pack, so a fresh install stays clean; they
@@ -64,8 +55,8 @@ const PACKS: StarterPack[] = [
         name: "Popular",
         description: "What Endcord users turn on most: your own profile look, deleted messages kept, Nitro emoji and silent typing.",
         Icon: HeartIcon,
-        // Preselected packs never include plugins that break Discord's ToS or are just for fun
-        plugins: POPULAR_PLUGIN_ORDER.filter(name => !BAN_RISK[name] && !FUN_PLUGINS.includes(name) && !POPULAR_BY_CHOICE.includes(name)),
+        // Preselected packs never include plugins that are just for fun
+        plugins: POPULAR_PLUGIN_ORDER.filter(name => !FUN_PLUGINS.includes(name)),
         recommended: true
     },
     {

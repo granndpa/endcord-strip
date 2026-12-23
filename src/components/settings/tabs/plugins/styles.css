@@ -73,12 +73,6 @@
     color: var(--ec-honey);
 }
 
-.vc-addon-badge-risk {
-    background: color-mix(in srgb, var(--ec-ember) 20%, transparent);
-    color: var(--ec-coral);
-    cursor: help;
-}
-
 .vc-addon-badge-fix {
     background: color-mix(in srgb, var(--ec-ember) 18%, transparent);
     color: var(--ec-coral);

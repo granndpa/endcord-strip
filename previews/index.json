@@ -87,10 +87,6 @@
         "file": "FakeRequestCount.webm",
         "alt": "The friend request badge counts up to 99, only on your screen"
     },
-    "SpotifyLyricsStatus": {
-        "file": "SpotifyLyricsStatus.webm",
-        "alt": "Your custom status shows the line of the Spotify song you're playing, changing in time with the music"
-    },
     "oneko": {
         "file": "oneko.webm",
         "alt": "A pixel cat chases the mouse pointer around the window, followed by a puppy and the Endcord panda"
@@ -167,17 +163,9 @@
         "file": "AnonymiseFileNames.webm",
         "alt": "A picture named after the camera and date uploads with a random file name instead"
     },
-    "AntiDeleteMessage": {
-        "file": "AntiDeleteMessage.webm",
-        "alt": "When a moderator deletes your message, it is sent again by itself"
-    },
     "AntiMoveDeco": {
         "file": "AntiMoveDeco.webm",
         "alt": "With the shield on, being moved or disconnected from voice puts you straight back in your channel"
-    },
-    "AntiNickname": {
-        "file": "AntiNickname.webm",
-        "alt": "A nickname someone forces on you is changed back to your own name"
     },
     "AntiSnitch": {
         "file": "AntiSnitch.webm",
@@ -191,10 +179,6 @@
         "file": "AtSomeone.webm",
         "alt": "Typing @someone in a message mentions a random member of the channel"
     },
-    "AutoDisconnectAndAutoMute": {
-        "file": "AutoDisconnectAndAutoMute.webm",
-        "alt": "A chosen user is muted as soon as they join your voice channel"
-    },
     "AutoDNDWhilePlaying": {
         "file": "AutoDNDWhilePlaying.webm",
         "alt": "Starting a game switches your status to Do Not Disturb by itself"
@@ -202,10 +186,6 @@
     "AutoJumpToMessage": {
         "file": "AutoJumpToMessage.webm",
         "alt": "A new message in another channel opens that channel automatically"
-    },
-    "AutoReact": {
-        "file": "AutoReact.webm",
-        "alt": "Messages containing a chosen keyword get your reaction added automatically"
     },
     "AutoVaporwave": {
         "file": "AutoVaporwave.webm",
@@ -363,10 +343,6 @@
         "file": "ChatGPTWriting.webm",
         "alt": "A button in the chat bar fixes the grammar of your message and adds a matching emoji and kaomoji"
     },
-    "ClanSwitcher": {
-        "file": "ClanSwitcher.webm",
-        "alt": "Your server tag next to your name keeps switching between the servers you chose"
-    },
     "ClapText": {
         "file": "ClapText.webm",
         "alt": "The /clap command puts a clapping emoji between every word of your message"
@@ -382,10 +358,6 @@
     "CleanerDiscord": {
         "file": "CleanerDiscord.webm",
         "alt": "Nitro, Shop, gift and sticker buttons fade away, leaving only the navigation and messages"
-    },
-    "ClearMyMessages": {
-        "file": "ClearMyMessages.webm",
-        "alt": "A Clear all button in a user's menu deletes every message you sent in that chat"
     },
     "ClickSparkles": {
         "file": "ClickSparkles.webm",
@@ -623,10 +595,6 @@
         "file": "Experiments.webm",
         "alt": "An Experiments page in settings lets you turn on Discord's hidden test features"
     },
-    "ExportDM": {
-        "file": "ExportDM.webm",
-        "alt": "A whole DM conversation, with pictures and reactions, is exported to a file"
-    },
     "ExportMessages": {
         "file": "ExportMessages.webm",
         "alt": "Right-clicking a message offers Export Message, which saves it to a file"
@@ -643,10 +611,6 @@
         "file": "FakeConnections.webm",
         "alt": "Your own profile shows extra connected accounts that only you can see"
     },
-    "FakeDeafen": {
-        "file": "FakeDeafen.webm",
-        "alt": "Other people see you as deafened, while you can still hear everyone"
-    },
     "FakeDM": {
         "file": "FakeDM.webm",
         "alt": "A button in the message bar adds a made-up message to a DM, only on your screen"
@@ -658,10 +622,6 @@
     "FakeLag": {
         "file": "FakeLag.webm",
         "alt": "Pressing F7 shows Discord's connecting screen, and pressing it again hides it"
-    },
-    "FakeMute": {
-        "file": "FakeMute.webm",
-        "alt": "Other people see your microphone as muted while it keeps working"
     },
     "FakeNitroAge": {
         "file": "FakeNitroAge.webm",
@@ -730,10 +690,6 @@
     "FixYoutubeEmbeds": {
         "file": "FixYoutubeEmbeds.webm",
         "alt": "A YouTube video blocked from playing in Discord plays normally"
-    },
-    "FollowUser": {
-        "file": "FollowUser.webm",
-        "alt": "After choosing Follow on someone, you join whatever voice channel they move to"
     },
     "FontLoader": {
         "file": "FontLoader.webm",
@@ -1083,10 +1039,6 @@
         "file": "MutualGroupDMs.webm",
         "alt": "A profile lists the group chats you share with that person"
     },
-    "MutualServerMembers": {
-        "file": "MutualServerMembers.webm",
-        "alt": "Comparing two servers lists the members who are in both"
-    },
     "NeonGlow": {
         "file": "NeonGlow.webm",
         "alt": "Avatars, links and buttons glow with a neon light when you hover them"
@@ -1255,10 +1207,6 @@
         "file": "PlainFolderIcon.webm",
         "alt": "Server folders show a plain folder icon instead of tiny server pictures"
     },
-    "PlatformSpoofer": {
-        "file": "PlatformSpoofer.webm",
-        "alt": "Other people see you as being on a phone or the web, whatever device you really use"
-    },
     "PolishWording": {
         "file": "PolishWording.webm",
         "alt": "A message is sent with capital letters, apostrophes and punctuation fixed"
@@ -1270,14 +1218,6 @@
     "ProfileSets": {
         "file": "ProfileSets.webm",
         "alt": "Saved profile presets let you switch your whole profile look in one click"
-    },
-    "PullUserIntoVoice": {
-        "file": "PullUserIntoVoice.webm",
-        "alt": "Someone who leaves your voice channel is pulled back into it again and again"
-    },
-    "Questify": {
-        "file": "Questify.webm",
-        "alt": "The Quests page and quest popups are tidied up, with the option to hide Quests altogether"
     },
     "QuickDelete": {
         "file": "QuickDelete.webm",
@@ -1387,10 +1327,6 @@
         "file": "SaveFavoriteGIFs.webm",
         "alt": "A command saves the links of all your favourite GIFs to a text file"
     },
-    "ScheduledMessages": {
-        "file": "ScheduledMessages.webm",
-        "alt": "A message you schedule waits as a faded preview and is sent automatically at the set time"
-    },
     "SearchFix": {
         "file": "SearchFix.webm",
         "alt": "Search shows results again instead of the 'We dropped the magnifying glass' error"
@@ -1406,10 +1342,6 @@
     "SekaiStickers": {
         "file": "SekaiStickers.webm",
         "alt": "A sticker maker creates character stickers with your own text, curve and size"
-    },
-    "SelfDestruct": {
-        "file": "SelfDestruct.webm",
-        "alt": "Messages you send with self-destruct on show a red timer and are deleted when it runs out"
     },
     "ServerBackup": {
         "file": "ServerBackup.webm",
@@ -1491,10 +1423,6 @@
         "file": "SilenceUsers.webm",
         "alt": "Mentions from a chosen person stop pinging you and stop adding to server badges"
     },
-    "SilentDelete": {
-        "file": "SilentDelete.webm",
-        "alt": "A message is swapped for placeholder text and then deleted, so message loggers only keep the placeholder"
-    },
     "SilentEdit": {
         "file": "SilentEdit.webm",
         "alt": "Your edited messages show without the (edited) label on your screen"
@@ -1530,10 +1458,6 @@
     "SpaceOut": {
         "file": "SpaceOut.webm",
         "alt": "The /spaceout command puts spaces between every letter of your message"
-    },
-    "SplitLargeMessages": {
-        "file": "SplitLargeMessages.webm",
-        "alt": "A message longer than Discord allows is split and sent as several messages in a row"
     },
     "SpotifyActivityToggle": {
         "file": "SpotifyActivityToggle.webm",
@@ -1751,10 +1675,6 @@
         "file": "VoiceChatDoubleClick.webm",
         "alt": "Voice channels are joined with a double click, so a stray single click doesn't pull you in"
     },
-    "VoiceChatUtilities": {
-        "file": "VoiceChatUtilities.webm",
-        "alt": "Right-clicking a voice channel offers to move, mute or disconnect everyone in it at once"
-    },
     "VoiceCount": {
         "file": "VoiceCount.webm",
         "alt": "Voice channels in the list show how many people are inside"
@@ -1806,10 +1726,6 @@
     "VolumeBooster": {
         "file": "VolumeBooster.webm",
         "alt": "A person's volume slider goes past the usual 200 percent"
-    },
-    "WaitForSlot": {
-        "file": "WaitForSlot.webm",
-        "alt": "Clicking a full voice channel waits and joins you automatically as soon as a spot opens"
     },
     "WebcamStartNotifier": {
         "file": "WebcamStartNotifier.webm",

@@ -9,7 +9,6 @@ import "./AddonCard.css?screen";
 import { enableScreenStyles } from "@api/Styles";
 import { AddonBadge } from "@components/settings/PluginBadge";
 import { Switch } from "@components/Switch";
-import { BAN_RISK_LEAD } from "@utils/banRisk";
 import { classNameFactory } from "@utils/css";
 import { useI18n } from "@utils/i18n";
 import { Text, useRef } from "@webpack/common";
@@ -26,7 +25,6 @@ interface Props {
     isNew?: boolean;
     isPopular?: boolean;
     /** Why Discord could suspend an account for using it */
-    banRisk?: string;
     needsFix?: boolean;
     onMouseEnter?: MouseEventHandler<HTMLDivElement>;
     onMouseLeave?: MouseEventHandler<HTMLDivElement>;
@@ -37,7 +35,7 @@ interface Props {
     cardRef?: Ref<HTMLDivElement>;
 }
 
-export function AddonCard({ disabled, isNew, isPopular, banRisk, needsFix, name, infoButton, footer, author, enabled, setEnabled, description, onMouseEnter, onMouseLeave, cardRef }: Props) {
+export function AddonCard({ disabled, isNew, isPopular, needsFix, name, infoButton, footer, author, enabled, setEnabled, description, onMouseEnter, onMouseLeave, cardRef }: Props) {
     // Also shown outside the settings, in the new plugins dialog
     enableScreenStyles();
     const { t } = useI18n();
@@ -70,8 +68,7 @@ export function AddonCard({ disabled, isNew, isPopular, banRisk, needsFix, name,
                             </div>
                         </div>
                         {needsFix && <AddonBadge text={t("NEEDS FIX")} tone="fix" title={t("Discord changed code this plugin relies on, so part of it may not work until Endcord updates it")} />}
-                        {banRisk && <AddonBadge text={t("BAN RISK")} tone="risk" title={`${t(BAN_RISK_LEAD)} ${t(banRisk)}`} />}
-                        {isPopular && !needsFix && !banRisk && <AddonBadge text={t("POPULAR")} tone="popular" />}
+                        {isPopular && !needsFix && <AddonBadge text={t("POPULAR")} tone="popular" />}
                         {isNew && <AddonBadge text={t("NEW")} />}
                     </Text>
 

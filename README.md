@@ -3,6 +3,7 @@
 An unofficial public fork of [Endcord](https://github.com/Endcord/Endcord), with every automatic update from Endcord removed. It isn't made or supported by the Endcord team.
 
 - Updates only come from this repository, and only when signed with this fork's own key.
+- The 22 plugins Endcord tagged as a ban risk are removed.
 - There is no release yet. Until there is one, [build it from source](#build).
 - The install links further down are Endcord's own, and install the original with Endcord's updater.
 - License: GPL-3.0-or-later, same as Endcord and Vencord.

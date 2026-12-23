@@ -4,11 +4,18 @@ An unofficial public fork of [Endcord](https://github.com/Endcord/Endcord), with
 
 - Updates only come from this repository, and only when signed with this fork's own key.
 - The 22 plugins Endcord tagged as a ban risk are removed.
-- There is no release yet. Until there is one, [build it from source](#build).
-- The install links further down are Endcord's own, and install the original with Endcord's updater.
 - License: GPL-3.0-or-later, same as Endcord and Vencord.
 
-Everything below is Endcord's original README, apart from the build steps.
+## Install this fork (Windows)
+
+1. Download [EndcordInstaller.exe](https://github.com/granndpa/endcord-strip/releases/latest/download/EndcordInstaller.exe), or [EndcordInstaller.zip](https://github.com/granndpa/endcord-strip/releases/latest/download/EndcordInstaller.zip) if the browser blocks it.
+2. Close Discord completely, run the installer and start Discord again.
+
+The installer isn't code signed, so Windows may show a "Windows protected your PC" warning. Its SHA-256 is on the [release page](https://github.com/granndpa/endcord-strip/releases/latest), and in the signed `version.json` here.
+
+This fork is only released for Windows. The other downloads further down are Endcord's own, and install the original with Endcord's updater.
+
+Everything below is Endcord's original README, apart from the Windows install and the build steps.
 
 # Endcord
 
@@ -40,9 +47,7 @@ Close Discord completely before installing, then open it again when the installe
 
 Windows 10 and 11. Stable, PTB, and Canary.
 
-1. Download [EndcordInstaller.exe](https://github.com/Endcord/Endcord/releases/latest/download/EndcordInstaller.exe).
-2. If the browser blocks the file, use [EndcordInstaller.zip](https://github.com/Endcord/Endcord/releases/latest/download/EndcordInstaller.zip) instead. It contains the same installer.
-3. Run the installer and start Discord.
+See [Install this fork](#install-this-fork-windows).
 
 ### macOS and Linux
 

@@ -8,9 +8,9 @@ using EndcordInstaller.Tests;
 using EndcordInstaller.UI;
 
 [assembly: AssemblyTitle("Endcord Installer")]
-[assembly: AssemblyDescription("Official Endcord desktop installer & migration suite. Installs, updates, repairs, migrates settings, or removes the open-source Endcord Discord client modification.")]
+[assembly: AssemblyDescription("Installer of endcord-strip, an unofficial fork of Endcord. Installs, updates, repairs, migrates settings, or removes the open-source Endcord Discord client modification.")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("Endcord")]
+[assembly: AssemblyCompany("endcord-strip (unofficial Endcord fork)")]
 [assembly: AssemblyProduct("Endcord")]
 [assembly: AssemblyCopyright("Copyright © 2026 Endcord. Licensed under GPL-3.0-or-later.")]
 [assembly: AssemblyTrademark("")]

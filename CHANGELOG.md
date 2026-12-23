@@ -2,6 +2,27 @@
 
 What changed in each Endcord release. Every release is signed, and the updater checks the signature before it installs anything; [SECURITY.md](SECURITY.md) explains how to check a release yourself.
 
+## 4.1.4 (2026-12-23)
+
+The first release of [endcord-strip](https://github.com/granndpa/endcord-strip), an unofficial fork. Entries below this one are Endcord's own.
+
+### Changed
+
+- Updates only come from this fork's repository, signed with its own key.
+- The 22 plugins Endcord tagged as a ban risk are removed.
+- Discord's memory goes back to Windows while its window is hidden.
+- Links lead to this fork, and the donate card is gone.
+
+### Fixed
+
+- Clicks and page changes no longer make the whole page work out its styles again.
+- Searching plugins no longer loads the code of every plugin.
+- Changing a setting that needs a restart no longer crashes Discord's page, and neither do sliders in right-click menus.
+- The window can be dragged by the channel tabs bar.
+- BetterAudioPlayer, Declutter, FakeNitro, FullSearchContext and TypingTweaks match Discord's current code.
+- NoDMWhileStreaming shows DMs again after a stream that ended or failed.
+- Names can be selected in BetterBlockedUsers' list.
+
 ## 4.1.3 (2026-11-25)
 
 ### Fixed

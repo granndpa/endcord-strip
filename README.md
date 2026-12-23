@@ -15,7 +15,7 @@ The installer isn't code signed, so Windows may show a "Windows protected your P
 
 This fork is only released for Windows. The other downloads further down are Endcord's own, and install the original with Endcord's updater.
 
-Everything below is Endcord's original README, apart from the Windows install and the build steps.
+Everything below is Endcord's original README, apart from the Windows install, the performance numbers and the build steps.
 
 # Endcord
 
@@ -101,20 +101,15 @@ Plugin ideas and fixes go through pull requests. Read [CONTRIBUTING.md](CONTRIBU
 
 ## Performance
 
-Endcord ships 500 plugins, nearly three times as many as Vencord, and runs in the same memory: within 2% of Vencord and below Equicord on every memory measure, with the lowest idle CPU of the three. Plugins are only loaded when you turn them on. [Endcord Desktop](#endcord-desktop), Endcord's own app, runs the same 500 plugins in at least 130 MB less memory than Discord's app with any of the three mods, and was usable about a second sooner in these runs (part of that gap is Endcord's own startup work since October, see below).
+Endcord strip hands Discord's idle memory back to Windows once you've been in another app for a minute, or Discord has been minimized or in the tray that long. It never does that during a call.
 
-| | [Endcord Desktop](https://github.com/endcord/endcorddesktop) | Endcord | Vencord | Equicord | Vanilla Discord |
-|---|---:|---:|---:|---:|---:|
-| Plugins | **500** | **500** | 178 | 381 | – |
-| Total RAM | **551 MB** | 698 MB | 687 MB | 727 MB | 672 MB |
-| Renderer RAM | **302 MB** | 401 MB | 397 MB | 415 MB | 366 MB |
-| JS heap after GC | **103 MB** | 107 MB | 106 MB | 110 MB | 98 MB |
-| Idle CPU (one core) | **1.02%**\* | 1.80% | 1.87% | 1.88% | 1.51% |
-| Launch to usable | **2.50 s** | 3.75 s | 3.42 s | 3.43 s | 3.38 s |
+| Discord Stable with Endcord strip 4.1.4 | Memory |
+|---|---:|
+| Just started | about 570 MB |
+| Window open, in use | 700 to 780 MB |
+| Hidden in the tray | 260 to 350 MB |
 
-Medians of 6 cold launches each, default settings, Intel Core i5-12400F with 32 GB RAM on Windows 10. The four Discord app columns ran on the same Discord Stable build (1.0.9265); Endcord Desktop loads Discord's web app instead. Bold marks the best of everything but vanilla Discord. See the [benchmark](benchmark/README.md) for the method, every run and a script to run it yourself.
-
-Endcord Desktop 1.0.0 was measured on 15 November 2026 with the same script, PC and Discord account, the other columns on 23 October 2026. The Endcord column is a development build from that morning, from before 4.0.26 and before the patch cache that came that evening. \*Idle CPU follows what Discord's page shows: on the 15th the account's Friends page had 12 friends online with live activity timers, against 4 in October, and Endcord's own code was about 3% of that work. Signed out, with nothing changing on screen, the app idles under 1% of one core. More in [Endcord Desktop's README](https://github.com/Endcord/EndcordDesktop#lightweight).
+Private memory of all Discord processes together, measured on one Windows 11 laptop on 23 December 2026. Yours will differ with your servers and plugins. 4.1.4 only does this while Discord is hidden; doing it while you're in another app came after it. Endcord's own comparison with other mods, made before this fork, is in [benchmark](benchmark/README.md).
 
 ## Endcord Desktop
 

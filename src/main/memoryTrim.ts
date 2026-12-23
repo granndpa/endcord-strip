@@ -5,15 +5,16 @@
  */
 
 import { execFile } from "child_process";
-import { app, type BrowserWindow } from "electron";
+import { app, BrowserWindow } from "electron";
 import { existsSync } from "fs";
 import { dirname, join } from "path";
 
-// Most people leave Discord running in the tray all day. Once the window has been out of sight for a while,
+// Most people leave Discord running all day, in the tray, behind a game or on a second screen. Once nobody has used it for a while,
 // ask Chromium to behave as if the system were low on memory: it drops decoded images and Blink caches and
 // runs a full V8 garbage collection in every process. Nothing visible changes; the memory is simply returned
-// to the OS until the window is shown again.
-// On Windows it then hands what the processes still hold back to Windows as well, through a small helper: Windows gives
+// to the OS until the window is used again.
+// On Windows it then hands what the processes still hold back to Windows as well, which is most of the saving: Chromium drops
+// much of its caches by itself after a while. A small helper does it: Windows gives
 // those pages to other programs that need memory and brings them back as the window is used again. In Discord's app that's
 // native/memory-helper, which the installer puts next to this file; Endcord Desktop has its own (desktop/trim/Trim.cs)
 const WORKING_SET_HELPER = process.platform !== "win32" ? null
@@ -63,22 +64,30 @@ function emptyWorkingSets() {
 }
 
 /** Reading pages back in could make a call stutter, so a call, or a page that can't tell, keeps its memory */
-function isInCall(win: BrowserWindow): Promise<boolean> {
-    return win.webContents.executeJavaScript("Endcord.Webpack.Common.SelectedChannelStore.getVoiceChannelId() != null")
-        .catch(() => true);
+async function isInCall(win: BrowserWindow): Promise<boolean> {
+    try {
+        return await win.webContents.executeJavaScript("Endcord.Webpack.Common.SelectedChannelStore.getVoiceChannelId() != null");
+    } catch {
+        return true;
+    }
 }
 
+const isHidden = (win: BrowserWindow) => !win.isVisible() || win.isMinimized();
+
+/** One of the app's windows has the focus; a popped out chat or call runs in the same page as the main window */
+const isInUse = (win: BrowserWindow) => !isHidden(win) && BrowserWindow.getFocusedWindow() !== null;
+
 /**
- * Returns the megabytes this trim gave back. workingSets: also hand the pages to Windows, only for a window that's out of
- * sight, since a window in use would only take them straight back
+ * Returns the megabytes this trim gave back. workingSets: also hand the pages to Windows, only for a window nobody
+ * uses, since one in use would only take them straight back
  */
 export async function trimAndMeasure(win: BrowserWindow, { workingSets = false } = {}) {
     const before = usedKilobytes();
 
     await trim(win);
     await new Promise(resolve => setTimeout(resolve, SETTLE_TIME));
-    const isOutOfSight = () => !win.isDestroyed() && (!win.isVisible() || win.isMinimized());
-    if (workingSets && isOutOfSight() && !await isInCall(win) && isOutOfSight()) await emptyWorkingSets();
+    const isLeft = () => !win.isDestroyed() && !isInUse(win);
+    if (workingSets && isLeft() && !await isInCall(win) && isLeft()) await emptyWorkingSets();
 
     const freed = Math.max(0, before - usedKilobytes());
     freedKilobytes += freed;
@@ -94,26 +103,33 @@ export function getMemoryStats(): MemoryStats {
 export function initMemoryTrim(win: BrowserWindow) {
     let timer: ReturnType<typeof setTimeout> | undefined;
 
-    const isOutOfSight = () => !win.isDestroyed() && (!win.isVisible() || win.isMinimized());
-
     const schedule = (delay: number) => {
         clearTimeout(timer);
-        timer = setTimeout(async () => {
-            if (!isOutOfSight()) return;
-            await trimAndMeasure(win, { workingSets: true });
-            if (isOutOfSight()) schedule(REPEAT_TRIM_INTERVAL);
+        const current = timer = setTimeout(async () => {
+            // The garbage collection holds the page up for a moment, which would show in a stream someone is watching
+            const canTrim = !win.isDestroyed() && !isInUse(win) && (isHidden(win) || !await isInCall(win));
+            // Used again in the meantime: another timer runs now, or none until the focus goes
+            if (timer !== current) return;
+            if (canTrim) await trimAndMeasure(win, { workingSets: true });
+            if (timer === current && !win.isDestroyed()) schedule(canTrim ? REPEAT_TRIM_INTERVAL : FIRST_TRIM_DELAY);
         }, delay);
     };
 
-    const onHidden = () => schedule(FIRST_TRIM_DELAY);
-    const onShown = () => clearTimeout(timer);
+    const onLeft = () => schedule(FIRST_TRIM_DELAY);
+    const stop = () => {
+        clearTimeout(timer);
+        timer = undefined;
+    };
 
-    win.on("hide", onHidden);
-    win.on("minimize", onHidden);
-    win.on("show", onShown);
-    win.on("restore", onShown);
-    win.on("closed", onShown);
+    win.on("hide", onLeft);
+    win.on("minimize", onLeft);
+    win.on("blur", onLeft);
+    // Shown or restored without the focus, it's still not in use
+    win.on("show", onLeft);
+    win.on("restore", onLeft);
+    win.on("focus", stop);
+    win.on("closed", stop);
 
     // Started in the tray, the window never sends "hide"
-    onHidden();
+    onLeft();
 }

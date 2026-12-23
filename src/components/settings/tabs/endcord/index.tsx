@@ -281,7 +281,7 @@ function Performance() {
         <Group title={t("Performance")}>
             <Switches defs={[
                 IS_DISCORD_DESKTOP && { key: "gpuRasterization", title: t("Paint the interface on the GPU"), description: t("Can make scrolling smoother on some graphics cards, but uses 50-80 MB more memory"), restartRequired: true },
-                { key: "disableBackgroundMemoryTrim", title: t("Keep caches while Discord is minimized or in the tray"), description: t("By default Endcord frees cached memory a minute after the window is hidden"), restartRequired: true }
+                { key: "disableBackgroundMemoryTrim", title: t("Keep caches while Discord isn't in use"), description: t("By default Endcord frees cached memory once you've been in another app for a minute, or Discord has been hidden that long. Never while you're in a call, unless Discord is hidden"), restartRequired: true }
             ]} />
         </Group>
     );

@@ -4,14 +4,15 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import "./styles.css";
-
 import { ChatBarButton, ChatBarButtonFactory } from "@api/ChatButtons";
 import { definePluginSettings } from "@api/Settings";
+import { disableStyle, enableStyle } from "@api/Styles";
 import { Devs } from "@utils/constants";
 import definePlugin, { OptionType } from "@utils/types";
 import { findByPropsLazy } from "@webpack";
 import { React, UserStore,useState, useStateFromStores } from "@webpack/common";
+
+import style from "./styles.css?managed";
 
 const StreamStore = findByPropsLazy("getActiveStreamForUser", "getAllActiveStreams");
 const RTCConnectionStore = findByPropsLazy("getMediaSessionId");
@@ -76,6 +77,7 @@ function handleStreamChange() {
 function enableStreamProof() {
     if (streamProofActive) return;
     streamProofActive = true;
+    enableStyle(style);
     document.body.classList.add("stream-proof-enabled");
     if (!clickHandler) {
         clickHandler = (e: MouseEvent) => {
@@ -96,6 +98,7 @@ function disableStreamProof() {
     if (!streamProofActive) return;
     streamProofActive = false;
     document.body.classList.remove("stream-proof-enabled");
+    disableStyle(style);
     if (clickHandler) {
         document.removeEventListener("click", clickHandler as any, true);
         clickHandler = null;

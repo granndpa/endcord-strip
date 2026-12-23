@@ -4,13 +4,17 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import "./styles.css";
-
+import { setStyleClassNames } from "@api/Styles";
 import { Devs } from "@utils/constants";
 import { getIntlMessage, openUserProfile } from "@utils/discord";
 import { t } from "@utils/i18n";
 import definePlugin from "@utils/types";
+import { findCssClassesLazy } from "@webpack";
 import { Button, React, RelationshipStore, TextInput, UserStore } from "@webpack/common";
+
+import style from "./styles.css?managed";
+
+const UserListClasses = findCssClassesLazy("usersList", "userInfo");
 
 let lastSearch = "";
 let updateFunc = (v: any) => { };
@@ -20,6 +24,12 @@ export default definePlugin({
     description: "Allows you to search in blocked users list and makes names selectable in settings.",
     tags: ["Appearance", "Shortcuts"],
     authors: [Devs.rootpoi, Devs.kraethis],
+    managedStyle: style,
+
+    start() {
+        setStyleClassNames(style, UserListClasses);
+    },
+
     patches: [
         {
             find: '"],{numberOfBlockedUsers:',

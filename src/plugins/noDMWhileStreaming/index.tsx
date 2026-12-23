@@ -4,13 +4,14 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import "./styles.css";
-
 import { definePluginSettings } from "@api/Settings";
+import { disableStyle, enableStyle } from "@api/Styles";
 import { Devs } from "@utils/constants";
 import definePlugin, { OptionType } from "@utils/types";
 import { filters, find, findByProps, findByPropsLazy } from "@webpack";
 import { ChannelStore, FluxDispatcher, React, UserStore, useStateFromStores } from "@webpack/common";
+
+import style from "./styles.css?managed";
 
 const StreamStore = findByPropsLazy("getActiveStreamForUser", "getAllActiveStreams");
 const RTCConnectionStore = findByPropsLazy("getMediaSessionId");
@@ -163,9 +164,11 @@ export default definePlugin({
         const streaming = useStateFromStores([StreamerModeStore, StreamStore], () => isStreaming());
         React.useEffect(() => {
             if (streaming) {
+                enableStyle(style);
                 document.body.classList.add("no-dm-while-streaming-active");
             } else {
                 document.body.classList.remove("no-dm-while-streaming-active");
+                disableStyle(style);
             }
         }, [streaming]);
     },

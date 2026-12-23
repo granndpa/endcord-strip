@@ -1,4 +1,4 @@
-[class*="usersList"] [class*="text"] {
+[--usersList] [class*="text"] {
     user-select: text !important;
 }
 

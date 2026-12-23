@@ -123,8 +123,8 @@
     rx: 0;
 }
 
-/* Discord's class names carry build hashes, so these only match the stable prefix */
-[data-ec-pixel] .ec-theme[role="dialog"] > [class*="outerContainer_"] > [class*="container_"] {
+/* The box of a Discord dialog. Its attribute is there twice to stay as strong as Discord's own styles need */
+[data-ec-pixel] .ec-theme[role="dialog"] > * > [data-mana-component="modal"][data-mana-component="modal"] {
     border-radius: 0;
     clip-path: var(--ec-pc4);
 }
@@ -266,6 +266,9 @@
  * keeps specificity at zero, so any style a plugin gives its own fields still wins
  */
 :where(.ec-theme[role="dialog"]) :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"]), select, textarea):not([class]) {
+    --ec-field-placeholder: var(--ec-mist);
+    --ec-field-placeholder-opacity: 0.7;
+
     box-sizing: border-box;
     min-height: 34px;
     padding: 7px 10px;
@@ -288,9 +291,10 @@
     border-color: var(--ec-ice);
 }
 
-:where(.ec-theme[role="dialog"]) :where(input, textarea):not([class])::placeholder {
-    color: var(--ec-mist);
-    opacity: 0.7;
+/* ":not([class])::placeholder" would make every class change in Discord restyle everything inside it */
+:where(.ec-theme[role="dialog"]) :where(input, textarea)::placeholder {
+    color: var(--ec-field-placeholder, revert);
+    opacity: var(--ec-field-placeholder-opacity, revert);
 }
 
 :where(.ec-theme[role="dialog"]) :where(button):not([class], [style]) {
@@ -316,7 +320,7 @@
     transition-duration: var(--ec-motion-fast);
 }
 
-:where(.ec-theme[role="dialog"]) input[type="file"]:not([class])::file-selector-button {
+:where(.ec-theme[role="dialog"]) input[type="file"]::file-selector-button {
     margin-right: 10px;
     padding: 7px 14px;
     border: 0;

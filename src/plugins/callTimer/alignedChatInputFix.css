@@ -1,4 +1,7 @@
-[class*="panels"] [class*="inner"],
+[--panels] [class*="inner"] {
+    height: fit-content !important;
+}
+
 [class*="rtcConnectionStatus"] {
     height: fit-content !important;
 }

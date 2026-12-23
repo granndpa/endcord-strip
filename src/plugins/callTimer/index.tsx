@@ -5,13 +5,17 @@
  */
 
 import { definePluginSettings } from "@api/Settings";
+import { setStyleClassNames } from "@api/Styles";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Devs } from "@utils/constants";
 import { useTimer } from "@utils/react";
 import definePlugin, { OptionType } from "@utils/types";
+import { findCssClassesLazy } from "@webpack";
 import { React } from "@webpack/common";
 
 import alignedChatInputFix from "./alignedChatInputFix.css?managed";
+
+const SidebarClasses = findCssClassesLazy("panels", "sidebarList");
 
 const settings = definePluginSettings({
     format: {
@@ -61,6 +65,10 @@ export default definePlugin({
     authors: [Devs.rootpoi],
     managedStyle: alignedChatInputFix,
     settings,
+
+    start() {
+        setStyleClassNames(alignedChatInputFix, SidebarClasses);
+    },
 
     patches: [
         {

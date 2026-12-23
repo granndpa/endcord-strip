@@ -314,6 +314,7 @@ check("a bad signature is reported, and the files aren't compared with it", !tru
 trust = await trustOf(manifest({ hash: "somethingnewer" }), "r");
 check("files aren't compared with a release that isn't running", trust.signed && trust.installedFiles === "unknown", trust);
 check("the kept version is reported", trust.hasPrevious === true && trust.pending === false, trust);
+check("a release that was there isn't reported as missing", trust.noRelease === false, trust);
 
 writeFileSync(inOut("renderer.js"), "good");
 m.rollback.keepPreviousVersion("half-installed");

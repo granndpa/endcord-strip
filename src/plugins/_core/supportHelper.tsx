@@ -71,7 +71,7 @@ async function generateDebugInfoMessage() {
 
     const info = {
         Endcord:
-            `v${VERSION} • [${gitHash}](<https://github.com/Endcord/Endcord/commit/${gitHash}>)` +
+            `v${VERSION} • [${gitHash}](<${REPO_URL}/commit/${gitHash}>)` +
             `${SettingsPlugin.additionalInfo} - ${Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(BUILD_TIMESTAMP)}`,
         Client: `${RELEASE_CHANNEL} ~ ${client}`,
         Platform: navigator.platform

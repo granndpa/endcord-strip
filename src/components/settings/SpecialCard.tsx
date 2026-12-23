@@ -12,7 +12,7 @@ import type { CSSProperties, PropsWithChildren, ReactNode } from "react";
 
 const cl = classNameFactory("ec-card-");
 
-export type SpecialCardAccent = "ice" | "bamboo" | "honey";
+export type SpecialCardAccent = "ice" | "bamboo";
 
 interface SpecialCardProps {
     title: string;

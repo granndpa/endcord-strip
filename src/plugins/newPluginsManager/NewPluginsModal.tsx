@@ -16,6 +16,7 @@ import { PluginDependencyList } from "@components/settings/tabs/plugins";
 import { PluginCard } from "@components/settings/tabs/plugins/PluginCard";
 import { RenderModalProps } from "@endcord/discord-types";
 import { ChangeList } from "@utils/ChangeList";
+import { REPO_URL } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { t } from "@utils/i18n";
 import { useForceUpdater } from "@utils/react";
@@ -139,7 +140,7 @@ function NewPluginsModal({ modalProps, newPlugins, newSettings }: ModalComponent
                     </BaseText>
                     <br />
                     <Notice.Info className={cl("notice")}>
-                        {t("Endcord is free and open source.")} <Link href="https://github.com/Endcord/Endcord" target="_blank" rel="noopener noreferrer">{t("Support Endcord on GitHub")}</Link>
+                        {t("Endcord is free and open source.")} <Link href={REPO_URL} target="_blank" rel="noopener noreferrer">{t("View Source Code")}</Link>
                     </Notice.Info>
                 </>
             }

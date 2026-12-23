@@ -10,7 +10,7 @@ import { useSettings } from "@api/Settings";
 import { EndcordModal } from "@components/EndcordModal";
 import { Link } from "@components/Link";
 import { RenderModalProps, User } from "@endcord/discord-types";
-import { Devs } from "@utils/constants";
+import { Devs, REPO_URL } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { fetchUserProfile } from "@utils/discord";
 import { useI18n } from "@utils/i18n";
@@ -62,7 +62,7 @@ function ContributorModal({ user, modalProps }: { user: User; modalProps: Render
             .sort((a, b) => Number(a.required ?? false) - Number(b.required ?? false));
     }, [user.id, user.username]);
 
-    const ContributedHyperLink = <Link href="https://endcord.com/source">{t("contributed")}</Link>;
+    const ContributedHyperLink = <Link href={REPO_URL}>{t("contributed")}</Link>;
 
     return (
         <EndcordModal

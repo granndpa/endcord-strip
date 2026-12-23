@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { UPDATE_RAW_URL } from "@shared/updateSource";
 import { useI18n } from "@utils/i18n";
 import { Logger } from "@utils/Logger";
 import { useAwaiter } from "@utils/react";
@@ -13,7 +14,7 @@ import { cl } from ".";
 
 // Preview videos live in the repo's previews folder (see previews/README.md) and are fetched from GitHub, so new
 // ones show up as soon as they're pushed, without an Endcord update
-const PREVIEWS_URL = "https://raw.githubusercontent.com/Endcord/Endcord/main/previews/";
+const PREVIEWS_URL = `${UPDATE_RAW_URL}previews/`;
 const FILE_NAME = /^[\w.+-]+\.(?:webp|png|gif|webm|mp4)$/;
 
 const logger = new Logger("PluginPreview");

@@ -5,7 +5,7 @@
     "name": "Endcord Web",
     "description": "Endcord for Discord in your browser: plugins, themes and a settings panel right inside Discord.",
     "author": "rootpoi",
-    "homepage_url": "https://endcord.com",
+    "homepage_url": "https://github.com/granndpa/endcord-strip",
     "icons": {
         "128": "icon.png"
     },

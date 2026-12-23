@@ -19,6 +19,7 @@ import { CloudDownloadIcon, CloudUploadIcon, DeleteIcon, RestartIcon } from "@co
 import { Link } from "@components/Link";
 import { Paragraph } from "@components/Paragraph";
 import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
+import { REPO_URL } from "@utils/constants";
 import { t } from "@utils/i18n";
 import { Margins } from "@utils/margins";
 import { classes } from "@utils/misc";
@@ -56,7 +57,7 @@ function CloudSetupSection() {
             <SectionHeading text={t("Cloud Integrations")} />
 
             <Paragraph size="md" className={Margins.bottom20}>
-                {t("Endcord comes with a cloud integration that adds goodies like settings sync across devices. It")}{" "}<Link href="https://endcord.com/cloud/privacy">{t("respects your privacy")}</Link>{t(", and the")}{" "}<Link href="https://github.com/Endcord/Endcord">{t("source code")}</Link>{" "}{t("is AGPL 3.0 licensed so you can host it yourself.")}
+                {t("Endcord comes with a cloud integration that adds goodies like settings sync across devices. It")}{" "}<Link href="https://endcord.com/cloud/privacy">{t("respects your privacy")}</Link>{t(", and the")}{" "}<Link href={REPO_URL}>{t("source code")}</Link>{" "}{t("is AGPL 3.0 licensed so you can host it yourself.")}
             </Paragraph>
             <FormSwitch
                 key="backend"

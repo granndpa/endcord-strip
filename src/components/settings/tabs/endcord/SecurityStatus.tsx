@@ -31,7 +31,12 @@ function describe(trust: UpdateTrust | null, t: ReturnType<typeof useI18n>["t"])
         {
             label: t("Release signature"),
             ...!checked
-                ? { level: "waiting", detail: t("Checked the next time Endcord can reach the update server.") }
+                ? {
+                    level: "waiting",
+                    detail: trust?.noRelease
+                        ? t("No signed release is out yet, so there's nothing to check.")
+                        : t("Checked the next time Endcord can reach the update server.")
+                }
                 : trust.signed
                     ? { level: "good", detail: t("The current release is signed with Endcord's key. Checked {time}.", { time: moment(trust.checkedAt).fromNow() }) }
                     : { level: "bad", detail: t("The current release has no valid signature, so Endcord won't install it.") }
@@ -42,7 +47,12 @@ function describe(trust: UpdateTrust | null, t: ReturnType<typeof useI18n>["t"])
                 ? { level: "good", detail: t("Your files match the signed release exactly.") }
                 : trust?.installedFiles === "changed"
                     ? { level: "bad", detail: t("Your files differ from the signed release. If you didn't change them, reinstall Endcord.") }
-                    : { level: "waiting", detail: t("Compared while you are on the latest release.") }
+                    : {
+                        level: "waiting",
+                        detail: trust?.noRelease
+                            ? t("You're on a build of your own. Files can be compared once a signed release is installed.")
+                            : t("Compared while you are on the latest release.")
+                    }
         },
         {
             label: t("Update recovery"),
@@ -50,7 +60,8 @@ function describe(trust: UpdateTrust | null, t: ReturnType<typeof useI18n>["t"])
                 ? { level: "bad", detail: t("Release {hash} didn't start on this PC, so the version before it is running again. The next release will be tried again.", { hash: trust.rejected }) }
                 : trust?.hasPrevious
                     ? { level: "good", detail: t("An update that fails to start three times is undone automatically.") }
-                    : { level: "waiting", detail: t("Starts with your next update, which keeps the version before it.") }
+                    // Nothing to go back to yet, but nothing is missing either: the next update keeps this version by itself
+                    : { level: "good", detail: t("Ready. Your next update keeps this version, and goes back to it if the new one doesn't start.") }
         }
     ];
 }

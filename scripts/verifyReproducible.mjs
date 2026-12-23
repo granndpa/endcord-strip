@@ -19,7 +19,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FILES = ["patcher.js", "preload.js", "renderer.js", "renderer.css"];
 
 function build(env) {
-    execFileSync(process.execPath, ["scripts/build/build.mjs", "--standalone"], { cwd: ROOT, stdio: "ignore", env: { ...process.env, ENDCORD_REMOTE: "Endcord/Endcord", ...env } });
+    execFileSync(process.execPath, ["scripts/build/build.mjs", "--standalone"], { cwd: ROOT, stdio: "ignore", env: { ...process.env, ENDCORD_REMOTE: "granndpa/endcord-strip", ...env } });
 
     return Object.fromEntries(FILES.map(name => [name, createHash("sha256").update(readFileSync(join(ROOT, "dist", name))).digest("hex")]));
 }

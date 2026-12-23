@@ -337,7 +337,7 @@ export const gitRemotePlugin = {
             namespace: "git-remote", path: args.path
         }));
         build.onLoad({ filter, namespace: "git-remote" }, async () => {
-            const remote = process.env.ENDCORD_REMOTE || "Endcord/Endcord";
+            const remote = process.env.ENDCORD_REMOTE || "granndpa/endcord-strip";
             return { contents: `export default "${remote}"` };
         });
     }

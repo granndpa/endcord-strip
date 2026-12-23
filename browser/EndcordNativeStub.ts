@@ -27,6 +27,7 @@ import { getThemeInfo } from "@main/themes";
 import { addSuspects, beginBoot, BootRecord, BootState, confirmBoot, isSignedOutPage, readBootRecord } from "@shared/bootGuard";
 import { debounce } from "@shared/debounce";
 import { isSafeExternalUrl } from "@shared/externalLinks";
+import { UPDATE_REPO_URL } from "@shared/updateSource";
 import { localStorage } from "@utils/localStorage";
 import { getStylusWebStoreUrl } from "@utils/web";
 import { EXTENSION_BASE_URL, metaReady, RENDERER_CSS_URL } from "@utils/web-metadata";
@@ -102,9 +103,9 @@ window.EndcordNative = {
     },
 
     updater: {
-        getRepo: async () => ({ ok: true, value: "https://github.com/Endcord/Endcord" }),
+        getRepo: async () => ({ ok: true, value: UPDATE_REPO_URL }),
         confirmUpdate: async () => false,
-        getTrust: async () => ({ checkedAt: 0, signed: false, installedFiles: "unknown", pending: false, hasPrevious: false, rejected: null }),
+        getTrust: async () => ({ checkedAt: 0, signed: false, noRelease: false, installedFiles: "unknown", pending: false, hasPrevious: false, rejected: null }),
         takeRollbackNotice: async () => null,
         getUpdates: async () => ({ ok: true, value: [] }),
         update: async () => ({ ok: true, value: false }),

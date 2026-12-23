@@ -9,12 +9,11 @@ import "./styles.css?screen";
 import { openNotificationLogModal } from "@api/Notifications/notificationLog";
 import { isPluginEnabled, plugins } from "@api/PluginManager";
 import { BadgeDateFormat, useSettings } from "@api/Settings";
-import { boop, floatHearts, tapVersion } from "@components/delight";
+import { boop, tapVersion } from "@components/delight";
 import { CodeIcon, EndcordMark, EndcordWordmark, FolderPixelIcon, ListIcon, RestartPixelIcon } from "@components/EndcordIcons";
 import { FormSwitch } from "@components/FormSwitch";
-import { Heart } from "@components/Heart";
 import { GithubIcon } from "@components/Icons";
-import { HEART_PALETTE, HEART_ROWS, PANDA_PALETTE, PANDA_ROWS, PixelArt, SpecialCard } from "@components/settings/SpecialCard";
+import { PANDA_PALETTE, PANDA_ROWS, PixelArt, SpecialCard } from "@components/settings/SpecialCard";
 import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
 import { openContributorModal } from "@components/settings/tabs/plugins/ContributorModal";
 import { formatShortDate } from "@plugins/_api/badges/discordBadges";
@@ -311,47 +310,25 @@ function Advanced() {
     );
 }
 
-/** Contributor and donate cards at the top of the tab */
-function Cards() {
+/** Shown to plugin authors only */
+function ContributorCard() {
     const { t } = useI18n();
     const user = UserStore?.getCurrentUser();
+    if (!user || !isPluginDev(user.id)) return null;
 
     return (
-        <>
-            {user && isPluginDev(user.id) && (
-                <SpecialCard
-                    accent="bamboo"
-                    title={t("Contributions")}
-                    subtitle={t("Thank you for building Endcord")}
-                    description={t("Your work ships to everyone who uses Endcord, and your profile carries the Endcord Contributor badge.")}
-                    art={<PixelArt rows={PANDA_ROWS} palette={PANDA_PALETTE} pixel={4} />}
-                    actions={
-                        <button className="ec-card-button ec-card-button-primary" onClick={() => openContributorModal(user)}>
-                            {t("See your plugins")}
-                        </button>
-                    }
-                />
-            )}
-            <SpecialCard
-                accent="honey"
-                title={t("Support Endcord")}
-                subtitle={t("Free and open source, always")}
-                description={t("Endcord is built in our spare time. If it makes Discord better for you, a donation helps us keep testing, translating and shipping new features.")}
-                art={<span className="ec-card-heart" onClick={event => floatHearts(event.currentTarget)}><PixelArt rows={HEART_ROWS} palette={HEART_PALETTE} pixel={7} /></span>}
-                actions={
-                    <>
-                        <button className="ec-card-button ec-card-button-primary" onClick={() => EndcordNative.native.openExternal(REPO_URL)}>
-                            <Heart />
-                            {t("Donate")}
-                        </button>
-                        <button className="ec-card-button ec-card-button-secondary" onClick={() => EndcordNative.native.openExternal(REPO_URL)}>
-                            <GithubIcon />
-                            {t("Star on GitHub")}
-                        </button>
-                    </>
-                }
-            />
-        </>
+        <SpecialCard
+            accent="bamboo"
+            title={t("Contributions")}
+            subtitle={t("Thank you for building Endcord")}
+            description={t("Your work ships to everyone who uses Endcord, and your profile carries the Endcord Contributor badge.")}
+            art={<PixelArt rows={PANDA_ROWS} palette={PANDA_PALETTE} pixel={4} />}
+            actions={
+                <button className="ec-card-button ec-card-button-primary" onClick={() => openContributorModal(user)}>
+                    {t("See your plugins")}
+                </button>
+            }
+        />
     );
 }
 
@@ -360,7 +337,7 @@ function EndcordSettings() {
         <SettingsTab>
             <Header />
             {IS_STANDALONE && !IS_UPDATER_DISABLED && <SecurityStatus />}
-            <Cards />
+            <ContributorCard />
             <QuickActions />
             <General />
             <Appearance />

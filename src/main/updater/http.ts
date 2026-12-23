@@ -33,7 +33,7 @@ interface PendingAsset {
 }
 let PendingUpdates = [] as PendingAsset[];
 let pendingHash = "";
-const trust: Pick<UpdateTrust, "checkedAt" | "signed" | "installedFiles"> = { checkedAt: 0, signed: false, installedFiles: "unknown" };
+const trust: Pick<UpdateTrust, "checkedAt" | "signed" | "noRelease" | "installedFiles"> = { checkedAt: 0, signed: false, noRelease: false, installedFiles: "unknown" };
 
 async function githubGet<T = any>(endpoint: string) {
     return fetchJson<T>(API_BASE + endpoint, {
@@ -144,6 +144,7 @@ async function recordTrust(manifest: any) {
         trust.installedFiles = "unknown";
     }
 
+    trust.noRelease = false;
     trust.checkedAt = Date.now();
 }
 
@@ -176,7 +177,10 @@ async function fetchUpdates() {
                 return true;
             }
         }
-    } catch { }
+    } catch (err: any) {
+        // checkedFetch's own words. A release seen earlier in this run stays the answer
+        if (!trust.checkedAt) trust.noRelease = /: 404\b/.test(err?.message ?? "");
+    }
 
     return false;
 }

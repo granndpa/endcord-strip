@@ -1,18 +1,3 @@
-.vc-donate-button {
-    overflow: visible !important;
-}
-
-.vc-donate-button .vc-heart-icon {
-    transition: transform 0.3s;
-    margin-right: 0.5em;
-}
-
-.vc-donate-button:hover .vc-heart-icon {
-    transform: scale(1.1);
-    z-index: 10;
-    position: relative;
-}
-
 /* Endcord cards: the installer's night-blue palette, with one accent colour per card */
 .ec-card-root {
     --ec-card-accent: #9ccbff;
@@ -41,10 +26,6 @@
 
 .ec-card-accent-bamboo {
     --ec-card-accent: #74d49a;
-}
-
-.ec-card-accent-honey {
-    --ec-card-accent: #f2c14e;
 }
 
 .ec-card-body {
@@ -98,20 +79,6 @@
     border: 1px solid rgb(156 203 255 / 12%);
     border-radius: 16px;
     background: #10182a;
-}
-
-.ec-card-heart {
-    display: block;
-    cursor: pointer;
-    transition: transform var(--ec-motion-fast) var(--ec-ease-out);
-}
-
-.ec-card-heart:hover {
-    transform: scale(1.08);
-}
-
-.ec-card-heart:active {
-    transform: scale(0.94);
 }
 
 .ec-card-pixel-art {

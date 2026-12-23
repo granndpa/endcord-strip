@@ -3,9 +3,9 @@
 // @description     Endcord for Discord in your browser: plugins, themes and a settings panel right inside Discord
 // @version         %version%
 // @author          rootpoi (https://github.com/rootpoii)
-// @namespace       https://github.com/Endcord/Endcord
-// @supportURL      https://github.com/Endcord/Endcord/issues
-// @icon            https://raw.githubusercontent.com/Endcord/Endcord/refs/heads/main/browser/icon.png
+// @namespace       https://github.com/granndpa/endcord-strip
+// @supportURL      https://github.com/granndpa/endcord-strip/issues
+// @icon            https://raw.githubusercontent.com/granndpa/endcord-strip/refs/heads/main/browser/icon.png
 // @license         GPL-3.0
 // @match           https://discord.com/*
 // @match           https://ptb.discord.com/*

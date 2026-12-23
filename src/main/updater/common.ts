@@ -25,6 +25,8 @@ export interface UpdateTrust {
     /** 0 until a release manifest has been fetched */
     checkedAt: number;
     signed: boolean;
+    /** The update server answered, but nothing has been released there yet */
+    noRelease: boolean;
     /** Files can only be compared while the release they were signed for is the one running */
     installedFiles: "match" | "changed" | "unknown";
     pending: boolean;

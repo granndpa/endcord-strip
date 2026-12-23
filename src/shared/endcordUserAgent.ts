@@ -5,9 +5,9 @@
  */
 
 import gitHash from "~git-hash";
-import gitRemote from "~git-remote";
 
-export { gitHash, gitRemote };
+export { gitHash };
 
 export const gitHashShort = gitHash.slice(0, 9);
-export const ENDCORD_USER_AGENT = `Endcord/${gitHash}${gitRemote ? ` (https://github.com/${gitRemote})` : ""}`;
+/** Sent to every service Endcord talks to, so it doesn't name anyone's repository */
+export const ENDCORD_USER_AGENT = `Endcord/${gitHash}`;

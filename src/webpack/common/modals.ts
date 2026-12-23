@@ -5,10 +5,14 @@
  */
 
 import * as t from "@endcord/discord-types";
-import { filters, findByCodeLazy, mapMangledModuleLazy } from "@webpack";
+import { filters, findByCodeLazy, LazyComponentWebpack, mapMangledModule, mapMangledModuleLazy } from "@webpack";
 
 export const Modal: t.Modal = findByCodeLazy("leadingLayout:", "actions:", ".message");
-export const ConfirmModal: t.ConfirmModal = findByCodeLazy("actionBarInput:", '"critical"', '"secondary');
+// Discord exports a small wrapper around it, so its own code only shows in the module, whose one export it is.
+// A LazyComponent draws nothing if a Discord update moves it again; a missing component would take the whole app down
+export const ConfirmModal = LazyComponentWebpack(() =>
+    mapMangledModule(["onCloseCallback:", "checkboxProps:", '"critical"==='], { ConfirmModal: m => typeof m === "function" }).ConfirmModal
+) as unknown as t.ConfirmModal;
 
 // Modal key: "Media Viewer Modal"
 export const openMediaModal: (props: t.MediaModalProps) => void = findByCodeLazy("hasMediaOptions", "shouldHideMediaOptions");

@@ -74,6 +74,7 @@
     box-shadow: inset 0 -1px 0 var(--background-base-low);
     grid-area: notice;
     z-index: 102;
+    -webkit-app-region: drag;
 }
 
 .vc-channeltabs-container-top-macos {
@@ -1318,4 +1319,26 @@
 /* disable transitions when compact expand animation is disabled */
 .vc-channeltabs-no-compact-animation .vc-channeltabs-tab-number-badge {
     transition: none !important;
+}
+
+/* The bar covers the top of the window, so its empty space moves the window like Discord's own title bar.
+   app-region is inherited and the last element over a point wins, so everything clickable has to opt out.
+   The bookmark row stays out too: Windows takes right clicks on a drag area, and its menu opens with one */
+.vc-channeltabs-container-top .vc-channeltabs-bookmark-container,
+.vc-channeltabs-container-top .vc-channeltabs-tab,
+.vc-channeltabs-container-top .vc-channeltabs-button {
+    -webkit-app-region: no-drag;
+}
+
+/* These reach 15px past their row, over the other one */
+.vc-channeltabs-container-top .vc-channeltabs-scroller {
+    -webkit-app-region: initial;
+}
+
+/* Discord's menus and dialogs, notices and full-screen settings can all lie over the bar */
+[role="menu"],
+[role="dialog"],
+[data-layer][aria-hidden="true"] .vc-channeltabs-container-top,
+[class*="notice"] + .vc-channeltabs-container-top {
+    -webkit-app-region: no-drag;
 }

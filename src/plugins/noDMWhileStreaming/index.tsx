@@ -53,6 +53,9 @@ function overrideExport(obj: any, key: string, make: (original: any) => any) {
     });
 }
 
+// Discord keeps a stream that ended or failed until its view is closed
+const isLive = (stream: any) => !!stream && stream.state !== "ENDED" && stream.state !== "FAILED";
+
 function isStreaming(): boolean {
     try {
         if (StreamerModeStore?.hidePersonalInformation) {
@@ -63,14 +66,14 @@ function isStreaming(): boolean {
         if (!currentUser) return false;
 
         const userStream = StreamStore?.getActiveStreamForUser?.(currentUser.id);
-        if (userStream) {
+        if (isLive(userStream)) {
             if (settings.store.debugMode) console.debug("[NoDMWhileStreaming] [DEBUG] Stream detected via getActiveStreamForUser", userStream);
             return true;
         }
 
         const allStreams = StreamStore?.getAllActiveStreams?.();
         if (allStreams && allStreams.length > 0) {
-            const myStream = allStreams.find((s: any) => s.ownerId === currentUser.id);
+            const myStream = allStreams.find((s: any) => s.ownerId === currentUser.id && isLive(s));
             if (myStream) return true;
         }
 

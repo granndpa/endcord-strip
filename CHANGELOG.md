@@ -2,6 +2,17 @@
 
 What changed in each Endcord release. Every release is signed, and the updater checks the signature before it installs anything; [SECURITY.md](SECURITY.md) explains how to check a release yourself.
 
+## 4.1.7 (2026-12-24)
+
+### Fixed
+
+- With Windows' Smart App Control on, the memory helper is no longer tried, so Windows stops showing an alert about it. The larger memory saving needs the helper, so it only works with Smart App Control off.
+- A blocked memory helper no longer stops the regular memory cleanup.
+
+### Removed
+
+- The supporter badges, which were read from the original Endcord's repository.
+
 ## 4.1.6 (2026-12-24)
 
 ### Fixed

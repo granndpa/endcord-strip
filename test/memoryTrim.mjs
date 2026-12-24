@@ -31,7 +31,7 @@ function setup() {
     let now = 0, nextId = 1;
     const timers = new Map();
     const log = [];
-    const state = { visible: true, minimized: false, focused: true, popoutFocused: false, inCall: false, destroyed: false, pageGone: false };
+    const state = { visible: true, minimized: false, focused: true, popoutFocused: false, inCall: false, destroyed: false, pageGone: false, smartAppControl: 0, helperBlocked: false };
 
     const alive = () => { if (state.destroyed) throw new TypeError("Object has been destroyed"); };
     const win = Object.assign(new EventEmitter(), {
@@ -65,13 +65,24 @@ function setup() {
             app: { getAppMetrics: () => [{ pid: 1, memory: { workingSetSize: 1024 } }] },
             BrowserWindow: { getFocusedWindow: () => state.focused || state.popoutFocused ? {} : null }
         },
-        child_process: { execFile: (_file, _args, _options, done) => { log.push("hand back"); done(); } },
+        child_process: {
+            execFile(file, _args, _options, done) {
+                if (file.endsWith("reg.exe")) {
+                    if (state.smartAppControl === null) return done(new Error("no such value"), "", "");
+                    return done(null, `\r\n    VerifiedAndReputablePolicyState    REG_DWORD    0x${state.smartAppControl}\r\n\r\n`, "");
+                }
+                log.push("hand back");
+                // Node throws this one right away instead of passing it on
+                if (state.helperBlocked) throw Object.assign(new Error("spawn UNKNOWN"), { code: "UNKNOWN" });
+                done(null, "", "");
+            }
+        },
         fs: { existsSync: () => true },
         path: { join, dirname: p => p }
     };
     const module = { exports: {} };
     compileFunction(outputFiles[0].text, ["require", "module", "exports", "__dirname", "process", "setTimeout", "clearTimeout"])(
-        id => mocks[id.replace("node:", "")], module, module.exports, "dist", { platform: "win32", execPath: "Discord.exe" },
+        id => mocks[id.replace("node:", "")], module, module.exports, "dist", { platform: "win32", execPath: "Discord.exe", env: {} },
         (fn, delay) => { timers.set(nextId, { at: now + delay, fn }); return nextId++; },
         id => timers.delete(id)
     );
@@ -149,6 +160,18 @@ check("and once it's left too, memory is freed", is(t, "trim", "hand back"), t.l
 
 t = await run({ focused: false, pageGone: true }, "blur");
 check("a page that doesn't answer is left alone", is(t), t.log);
+
+t = await run({ focused: false, smartAppControl: 1 }, "blur");
+check("Smart App Control on: the helper isn't even tried, so Windows shows no alert", is(t, "trim"), t.log);
+t.set({ smartAppControl: 0 });
+await t.pass(10 * MINUTE + 5000);
+check("turned off later: the helper works again without a restart", is(t, "trim", "hand back"), t.log);
+for (const [what, smartAppControl] of [["only evaluating", 2], ["not on this Windows", null]]) {
+    t = await run({ focused: false, smartAppControl }, "blur");
+    check(`Smart App Control ${what}: the helper runs`, is(t, "trim", "hand back"), t.log);
+}
+t = await run({ focused: false, helperBlocked: true }, "blur", 25 * MINUTE);
+check("blocked by something else: tried once, and the caches keep being cleaned", is(t, "trim", "hand back", "trim", "trim"), t.log);
 
 t = await run({ focused: false }, "blur", 59_000);
 t.set({ destroyed: true });

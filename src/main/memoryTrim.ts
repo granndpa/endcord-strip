@@ -55,12 +55,32 @@ async function trim(win: BrowserWindow) {
     }
 }
 
-/** The app's processes, the ids Chromium reports, through the helper; skipped where there's no helper */
-function emptyWorkingSets() {
-    if (!WORKING_SET_HELPER || !existsSync(WORKING_SET_HELPER)) return Promise.resolve();
+/** Smart App Control blocks programs it doesn't know, the unsigned helper among them, with an alert at every try */
+const isSmartAppControlOn = () => new Promise<boolean>(resolve => execFile(
+    join(process.env.SystemRoot ?? "C:\\Windows", "System32", "reg.exe"),
+    ["query", "HKLM\\SYSTEM\\CurrentControlSet\\Control\\CI\\Policy", "/v", "VerifiedAndReputablePolicyState"],
+    { windowsHide: true, timeout: 5_000 },
+    // 0 is off, 1 on and 2 evaluating, which blocks nothing. Windows versions without it don't have the value
+    (_error, stdout) => resolve(/REG_DWORD\s+0x1\s/.test(stdout))
+));
+
+/** Something else didn't let the helper start: it isn't tried again until the app restarts */
+let isHelperBlocked = false;
+
+/** The app's processes, the ids Chromium reports, through the helper; skipped where there's no helper or Windows blocks it */
+async function emptyWorkingSets() {
+    if (!WORKING_SET_HELPER || isHelperBlocked || !existsSync(WORKING_SET_HELPER) || await isSmartAppControlOn()) return;
     const ids = app.getAppMetrics().map(({ pid }) => String(pid));
     const args = IS_DISCORD_DESKTOP ? [process.execPath, ...ids] : ids;
-    return new Promise<void>(resolve => execFile(WORKING_SET_HELPER, args, { windowsHide: true, timeout: 10_000 }, () => resolve()));
+    try {
+        await new Promise<void>((resolve, reject) => execFile(WORKING_SET_HELPER, args, { windowsHide: true, timeout: 10_000 }, error => {
+            // A number is the helper's own exit code, so it did start; a name like EACCES means it never did
+            if (typeof error?.code === "string") reject(error);
+            else resolve();
+        }));
+    } catch {
+        isHelperBlocked = true;
+    }
 }
 
 /** Reading pages back in could make a call stutter, so a call, or a page that can't tell, keeps its memory */

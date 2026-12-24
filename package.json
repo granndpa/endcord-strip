@@ -1,7 +1,7 @@
 {
     "name": "endcord",
     "private": "true",
-    "version": "4.1.6",
+    "version": "4.1.7",
     "description": "A Discord client mod with plugins, themes and a settings panel",
     "homepage": "https://github.com/granndpa/endcord-strip#readme",
     "bugs": {

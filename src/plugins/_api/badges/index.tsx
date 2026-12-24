@@ -22,7 +22,6 @@ import { CONTRIBUTOR_ICON } from "./badgeArt";
 import { openBadgeDetails } from "./BadgeDetails";
 import { renderBadgeHoverCard } from "./BadgeHoverCard";
 import { describeDiscordBadge, getProfileBadges, learnBadges, loadLearnedBadges, rememberProfileBadges, requestCatalog } from "./discordBadges";
-import { startSupporterBadges, stopSupporterBadges, supporterBadgesOf } from "./supporterBadges";
 
 let DonorBadges = {} as Record<string, Array<Record<"tooltip" | "badge", string>>>;
 const withOwner = new WeakMap<object, any>();
@@ -89,32 +88,6 @@ function endcordBadge(id: string, icon: string, title: string, flavor: string, t
 const ContributorBadge = endcordBadge("endcord_contributor", CONTRIBUTOR_ICON, "Endcord Contributor", "Helped build Endcord",
     () => t("Given to the people who helped build Endcord. {count} people have it.", { count: Object.keys(DevsById).length }), isPluginDev);
 
-// Badges people who support Endcord picked for themselves, from the list the team approves (see ./supporterBadges)
-const SupporterBadge: ProfileBadge = {
-    id: "endcord_supporter",
-    position: BadgePosition.START,
-    shouldShow: ({ userId }) => supporterBadgesOf(userId).length > 0,
-    getBadges: ({ userId }) => supporterBadgesOf(userId).map((supporter, index) => {
-        const badge: ProfileBadge = {
-            id: `endcord_supporter_${index}`,
-            description: supporter.name,
-            title: supporter.name,
-            body: t("Endcord Supporter"),
-            rarity: BadgeRarity.EPIC,
-            iconSrc: supporter.icon,
-            details: {
-                flavor: t("Supports Endcord"),
-                era: "Endcord",
-                label: t("Endcord Badge"),
-                text: t("Given to the people who support Endcord on Ko-fi. Each one picks their own badge."),
-                notice: t("Only people who use Endcord can see this badge.")
-            }
-        };
-        badge.onContextMenu = (event, user) => ContextMenuApi.openContextMenu(event, () => <BadgeContextMenu badge={{ ...badge, ...user }} />);
-        return badge;
-    })
-};
-
 export default definePlugin({
     name: "BadgeAPI",
     description: "API to add badges to users",
@@ -169,15 +142,11 @@ export default definePlugin({
 
     start() {
         addProfileBadge(ContributorBadge);
-        addProfileBadge(SupporterBadge);
-        startSupporterBadges();
         loadLearnedBadges().catch(e => new Logger("BadgeAPI").error("Couldn't load the badges Discord described before", e));
     },
 
     stop() {
         removeProfileBadge(ContributorBadge);
-        removeProfileBadge(SupporterBadge);
-        stopSupporterBadges();
     },
 
     flux: {

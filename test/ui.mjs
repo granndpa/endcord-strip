@@ -26,7 +26,6 @@ await esbuild.build({
             export { isHostOf, isSafeMediaUrl, isSnowflake, isUrlOn } from "./src/shared/hosts";
             export { addSuspects, beginBoot, confirmBoot, readBootRecord } from "./src/shared/bootGuard";
             export { findLocaleTable, stripLocales } from "./src/shared/externalLocales";
-            export { ICON_BASE, parseSupporters } from "./src/plugins/_api/badges/supporterBadges";
         `,
         resolveDir: ROOT,
         loader: "ts"
@@ -245,29 +244,6 @@ let arrowMatches = 0;
 const pressArrow = m.createKeySequence(["ArrowUp", "ArrowUp", "ArrowDown"], () => arrowMatches++);
 ["ArrowUp", "ArrowUp", "ArrowUp", "ArrowDown"].forEach(pressArrow);
 check("an extra key at the start of a repeating sequence still matches", arrowMatches === 1, arrowMatches);
-
-// ---- Supporter badges ----------------------------------------------------------------------------------------
-// Only the list the bot in Endcord/badges writes counts, and only its well formed entries, with pictures from its
-// own icons folder
-const SUP = "170000000000000002";
-const supporters = m.parseSupporters({
-    version: 1,
-    supporters: {
-        [SUP]: [{ name: "  Panda Fan  ", icon: `${SUP}-0123456789ab.png` }, { name: "Second", icon: `${SUP}-abcdefabcdef.gif` }],
-        "170000000000000003": [{ name: "Elsewhere", icon: "https://evil.example/x.png" }],
-        "170000000000000004": [{ name: "Someone else's picture", icon: `${SUP}-0123456789ab.png` }],
-        "170000000000000005": [{ name: "A name far too long to fit on any badge at all", icon: "170000000000000005-0123456789ab.png" }],
-        "170000000000000006": [{ name: "Up/../../path", icon: "170000000000000006-0123456789ab.png/../../x" }],
-        "not-an-id": [{ name: "x", icon: "1-0123456789ab.png" }]
-    }
-});
-check("a supporter's badges are read, with the picture under the badges repository", supporters[SUP]?.length === 2 && supporters[SUP][0].name === "Panda Fan" && supporters[SUP][0].icon === `${m.ICON_BASE}${SUP}-0123456789ab.png`, supporters[SUP]);
-check("a picture from anywhere else is refused", !supporters["170000000000000003"]);
-check("one person's picture can't be used for another", !supporters["170000000000000004"]);
-check("an overlong name is refused", !supporters["170000000000000005"]);
-check("a picture name that isn't the bot's is refused", !supporters["170000000000000006"]);
-check("ids that aren't Discord's are refused", Object.keys(supporters).length === 1, Object.keys(supporters));
-check("a broken list is an empty one", Object.keys(m.parseSupporters(null)).length === 0 && Object.keys(m.parseSupporters({ supporters: [] })).length === 0);
 
 // ---- Plugins tab after Endcord's files were replaced while Discord runs ----------------------------------------
 // Reading a plugin whose code is gone throws needsRestart (scripts/build/module/pluginChunkRuntime.js). Searching

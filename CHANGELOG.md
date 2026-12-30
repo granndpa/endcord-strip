@@ -2,6 +2,12 @@
 
 What changed in each Endcord release. Every release is signed, and the updater checks the signature before it installs anything; [SECURITY.md](SECURITY.md) explains how to check a release yourself.
 
+## 4.1.8 (2026-12-30)
+
+### Fixed
+
+- CleanerDiscord no longer hides channels, chats and servers with "nitro", "shop" or "quests" in their name. It now hides only Discord's own Nitro, Shop and Quests entries.
+
 ## 4.1.7 (2026-12-24)
 
 ### Fixed

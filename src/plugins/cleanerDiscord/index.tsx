@@ -61,7 +61,8 @@ const settings = definePluginSettings({
     },
 });
 
-// Quests are matched as a whole word: "Message Requests" and "Requêtes" contain them too
+// Discord's entries are matched by their link and row, never by label: a channel called "orchard-nitro" has the word in
+// its label as well, and so does its whole chat
 function buildCSS(): string {
     const hideNitroShop = settings.store.hideNitroShop !== false;
     const hideQuests = settings.store.hideQuests !== false;
@@ -76,18 +77,15 @@ function buildCSS(): string {
 ${hideNitroShop ? `
 body [href="/store"],
 body [href="/shop"],
-body [aria-label*="Nitro" i],
-body [aria-label*="Shop" i],
-body [aria-label*="Boutique" i] {
+body [data-list-item-id$="___nitro"],
+body [data-list-item-id$="___shop"] {
     display: none !important;
 }
 ` : ""}
 
 ${hideQuests ? `
 body [href="/quest-home"],
-body [data-list-item-id$="___quests"],
-body [aria-label~="Quests" i],
-body [aria-label~="Quêtes" i] {
+body [data-list-item-id$="___quests"] {
     display: none !important;
 }
 ` : ""}
@@ -122,8 +120,8 @@ body [aria-label*="Envoyer un cadeau" i] {
 ${hideActivityPanels ? `
 body [class*="nowPlayingColumn_"],
 body [class*="activityPanel_"],
-body [aria-label*="Active Now" i],
-body [aria-label*="Activité en cours" i] {
+body aside[aria-label*="Active Now" i],
+body aside[aria-label*="Activité en cours" i] {
     display: none !important;
 }
 ` : ""}

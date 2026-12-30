@@ -319,20 +319,28 @@ try {
 check("the plugin list still lists it, saying to restart", staleItem?.name === "Gone" && /Restart Discord to load Gone/.test(staleItem.description), String(staleItem));
 check("a plugin that's there is listed as itself", stale.listItem("Here").name === "Here");
 
-// CleanerDiscord hides Quests by their names, and "Message Requests" has "quests" in it: its row above the DMs was hidden too
-const questRule = /\$\{hideQuests \? `\n([^{]+)\{/.exec(readFileSync(join(ROOT, "src", "plugins", "cleanerDiscord", "index.tsx"), "utf-8").replaceAll("\r\n", "\n"))?.[1] ?? "";
-const questSelectors = [...questRule.matchAll(/\[([\w-]+)([~$^*|]?)="([^"]+)"( i)?\]/g)];
-const hidesQuest = attributes => questSelectors.some(([, name, operator, wanted, ignoreCase]) => {
-    const fold = text => ignoreCase ? text.toLowerCase() : text;
-    const value = fold(attributes[name] ?? ""), part = fold(wanted);
-    return { "": value === part, "~": value.split(/\s+/).includes(part), "$": value.endsWith(part), "^": value.startsWith(part), "*": value.includes(part) }[operator];
+// CleanerDiscord once hid whatever had "nitro", "shop" or "quest" in its label: a channel called orchard-nitro, with its
+// whole chat, and Message Requests were gone too. Only Discord's own entries may match, whatever people name things
+const cleanerSource = readFileSync(join(ROOT, "src", "plugins", "cleanerDiscord", "index.tsx"), "utf-8").replaceAll("\r\n", "\n");
+const cleanerSelectors = ["hideNitroShop", "hideQuests", "hideActivityPanels"].flatMap(rule =>
+    (new RegExp(`\\$\\{${rule} \\? \`\\n([^{]+)\\{`).exec(cleanerSource)?.[1] ?? "").split(",").map(selector => selector.trim().replace(/^body /, "")).filter(Boolean));
+const isHidden = (tag, attributes) => cleanerSelectors.some(selector => {
+    const [, wantedTag, rest] = /^([a-z]*)(.*)$/.exec(selector);
+    return (!wantedTag || wantedTag === tag) && [...rest.matchAll(/\[([\w-]+)([~$^*|]?)="([^"]+)"( i)?\]/g)].every(([, name, operator, wanted, ignoreCase]) => {
+        const fold = text => ignoreCase ? text.toLowerCase() : text;
+        const value = fold(attributes[name] ?? ""), part = fold(wanted);
+        return { "": value === part, "~": value.split(/\s+/).includes(part), "$": value.endsWith(part), "^": value.startsWith(part), "*": value.includes(part) }[operator];
+    });
 });
-check("CleanerDiscord's Quests rule is found", questSelectors.length >= 3, questRule);
-check("it hides Quests", hidesQuest({ href: "/quest-home" }) && hidesQuest({ "data-list-item-id": "private-channels-uid_1___quests" }) && hidesQuest({ "aria-label": "Quests" }) && hidesQuest({ "aria-label": "Quêtes" }));
-check("and leaves requests alone", ![
-    { href: "/message-requests", "data-list-item-id": "private-channels-uid_1___messageRequests" },
-    { "aria-label": "Message Requests" }, { "aria-label": "Friend Requests" }, { "aria-label": "Requêtes de message" }
-].some(hidesQuest));
+check("CleanerDiscord's rules are found", cleanerSelectors.length >= 8, cleanerSelectors);
+for (const [entry, href] of [["nitro", "/store"], ["shop", "/shop"], ["quests", "/quest-home"]]) {
+    check(`it hides Discord's ${entry} entry, by its link and by its row`, isHidden("a", { href }) && isHidden("a", { "data-list-item-id": `private-channels-uid_1___${entry}` }));
+}
+check("it hides Active Now", isHidden("div", { class: "nowPlayingColumn_zrUwGA" }));
+const wronglyHidden = ["orchard-nitro", "nitro", "shop", "workshop", "Boutique", "quests", "Daily Quests", "Active Now", "Message Requests", "Requêtes"].filter(name =>
+    ["", " (text channel)", " (channel)", ", 2 unread messages"].some(suffix => ["a", "main", "div", "button"].some(tag => isHidden(tag, { "aria-label": name + suffix, "data-list-item-id": "channels___170000000000000002", href: "/channels/1/2" }))));
+check("channels, chats and servers stay, whatever they're called", wronglyHidden.length === 0, wronglyHidden);
+check("so does the Message Requests row", !isHidden("a", { href: "/message-requests", "data-list-item-id": "private-channels-uid_1___messageRequests", "aria-label": "Message Requests" }));
 
 console.log(failed ? `\n${failed} FAILED` : "\nALL PASSED");
 process.exit(failed ? 1 : 0);

@@ -1,5 +1,5 @@
-// Endcord 99168e8
-// Version: 4.1.7
+// Endcord 6d02537
+// Version: 4.1.8
 // Standalone: true
 // Platform: Universal
 // Updater Disabled: false
